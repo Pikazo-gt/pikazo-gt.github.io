@@ -6,25 +6,35 @@
 
   /* ---- Talentos: personas con las que trabajamos (con su permiso) ---- */
   const TAL = [
-    ['Edgar Salguero', 'Influencer y conductor', 'Crea contenido para redes sociales y conduce eventos.', '54764725'],
-    ['Lupita García', "Locutora · Lupita's Voice", 'Voz de radio y perifoneo para promocionar negocios.', '30034878'],
-    ['Antonio Madrid', 'Fotógrafo', 'Fotografía; estudia Ciencias de la Comunicación en Chiquimula.', '48470648'],
-    ['Gandhari Pérez', 'Coordinadora de eventos', 'Usted le cuenta la idea; ella arma el equipo, le dice cuánto sale y se encarga de todo.', ''],
-    ['Licda. Delmi Mata', 'Comunicóloga', 'Licenciada en Ciencias de la Comunicación.', ''],
-    ['Emerson Leonel', 'Comunicador', 'Cierra la carrera de Ciencias de la Comunicación.', '']
+    ['Edgar Salguero', 'Influencer y conductor', 'Crea contenido para redes sociales y conduce eventos.', '54764725', 'Conductores'],
+    ['Lupita García', "Locutora · Lupita's Voice", 'Voz de radio y perifoneo para promocionar negocios.', '30034878', 'Locución'],
+    ['Antonio Madrid', 'Fotógrafo', 'Fotografía; estudia Ciencias de la Comunicación en Chiquimula.', '48470648', 'Fotografía y video'],
+    ['Gandhari Pérez', 'Coordinadora de eventos', 'Usted le cuenta la idea; ella arma el equipo, le dice cuánto sale y se encarga de todo.', '', 'Eventos'],
+    ['Licda. Delmi Mata', 'Comunicóloga', 'Licenciada en Ciencias de la Comunicación.', '', 'Comunicación'],
+    ['Emerson Leonel', 'Comunicador', 'Cierra la carrera de Ciencias de la Comunicación.', '', 'Comunicación']
   ];
   const ini = n => n.replace(/^Licda\.\s*/, '').split(' ').slice(0, 2).map(w => w[0]).join('');
   const t = $('tal');
   const tarjeta = p => `<article class="ta"><div class="av" aria-hidden="true">${es(ini(p[0]))}</div><div><h3>${es(p[0])}</h3><em>${es(p[1])}</em><p>${es(p[2])}</p>
     <a href="${WA}${p[3] ? '502' + p[3] : MIO}?text=${encodeURIComponent(p[3] ? 'Hola ' + p[0].replace(/^Licda\.\s*/, '').split(' ')[0] + ', lo encontré en la página de PIKAZO.' : 'Hola Pikazo, quiero contactar a ' + p[0] + '.')}" target="_blank" rel="noopener">${p[3] ? 'Escribirle por WhatsApp' : 'Contactar por PIKAZO'}</a></div></article>`;
   const fotoOk = u => /^https:\/\/lh3\.googleusercontent\.com\/d\/[-\w]+=s\d+$/.test(u || '') ? u : '';
-  const tarjetaSrv = x => `<article class="ta">${fotoOk(x.foto) ? `<img class="av" src="${fotoOk(x.foto)}" alt="" loading="lazy" style="object-fit:cover">` : `<div class="av" aria-hidden="true">${es(ini(x.nombre))}</div>`}<div><h3>${es(x.nombre)}</h3><em>${es(x.dedica)}</em><p>${es(String(x.servicios).slice(0, 140))}</p>
+  const tarjetaSrv = x => `<article class="ta">${fotoOk(x.foto) ? `<img class="av" src="${fotoOk(x.foto)}" alt="" loading="lazy" style="object-fit:cover">` : `<div class="av" aria-hidden="true">${es(ini(x.nombre))}</div>`}<div><h3>${es(x.nombre)}</h3><em>${es(x.dedica)}</em>${String(x.insignias || '').split(',').map(y => y.trim()).filter(Boolean).slice(0, 4).map(y => `<span style="display:inline-block;background:#FFD302;color:#201452;font-weight:700;font-size:12px;padding:2px 10px;border-radius:999px;margin:4px 4px 0 0">${es(y)}</span>`).join('')}<p>${es(String(x.servicios).slice(0, 140))}</p>
     <a href="talento.html?t=${encodeURIComponent(x.slug)}">Ver su perfil</a></div></article>`;
-  if (t) t.innerHTML = TAL.map(tarjeta).join('');
+  /* secciones de Talentos: los aprobados en el panel van primero; los de la lista fija que no estén, después */
+  let TODOS = TAL.map(p => ({ cats: [p[4] || 'Otro'], html: tarjeta(p) })), filtro = 'Todos';
+  const pintaTal = () => {
+    const cats = ['Todos', 'Anfitriones'].concat([...new Set([].concat(...TODOS.map(x => x.cats)))].filter(c => c !== 'Anfitriones' && c !== 'Otro'));
+    const L = TODOS.filter(x => filtro === 'Todos' || x.cats.indexOf(filtro) >= 0);
+    t.innerHTML = `<div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px">${cats.map(c => `<button type="button" data-cat="${es(c)}" style="font:600 14px Inter,sans-serif;padding:8px 16px;border-radius:999px;cursor:pointer;border:2px solid #201452;background:${c === filtro ? '#201452' : '#fff'};color:${c === filtro ? '#fff' : '#201452'}">${es(c)}</button>`).join('')}</div>`
+      + (L.length ? L.map(x => x.html).join('') : `<p style="grid-column:1/-1">${filtro === 'Anfitriones' ? 'Pronto tendremos anfitriones que reciban a sus invitados en su inauguración o evento. Si necesita uno ya, escríbanos.' : 'Pronto habrá más talentos aquí.'}</p>`);
+    t.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { filtro = b.dataset.cat; pintaTal(); });
+  };
+  if (t) pintaTal();
   if (t && window.PIKAZO_SRV) fetch(window.PIKAZO_SRV, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'talentos', d: {} }) })
-    .then(r => r.json()).then(r => { const L = (r && r.talentos) || []; if (!L.length) return;   /* los aprobados en el panel van primero; los de la lista fija que no estén, después */
+    .then(r => r.json()).then(r => { const L = (r && r.talentos) || []; if (!L.length) return;
       const key = n => String(n).replace(/^Licda?\.\s*/, '').toLowerCase().split(' ').slice(0, 2).join(' ');
-      const ya = L.map(x => key(x.nombre)); t.innerHTML = L.map(tarjetaSrv).join('') + TAL.filter(p => ya.indexOf(key(p[0])) < 0).map(tarjeta).join(''); }).catch(() => {});
+      const ya = L.map(x => key(x.nombre));
+      TODOS = L.map(x => ({ cats: String(x.categoria || 'Otro').split(',').map(c => c.trim()).filter(Boolean), html: tarjetaSrv(x) })).concat(TAL.filter(p => ya.indexOf(key(p[0])) < 0).map(p => ({ cats: [p[4] || 'Otro'], html: tarjeta(p) }))); pintaTal(); }).catch(() => {});
 
   /* ---- Lo más nuevo: el bloque del inicio que va rotando solo (promos, tips, talentos y trabajos) ---- */
   let TIPS = [], pos = 0, reloj = null, quieto = false;
