@@ -37,8 +37,11 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
 @keyframes pop{from{transform:scale(0) rotate(-90deg)}to{transform:none}}@keyframes sube{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes chispa{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.2)}}
 @media(prefers-reduced-motion:reduce){.bv *{animation:none!important;opacity:1!important}}
-.sig{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px}.sig a{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #e2e0ea;border-radius:16px;padding:10px;color:var(--m);text-decoration:none;font-weight:700;font-size:14px}
-.sig img,.sig b{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:var(--m);color:var(--a);display:grid;place-items:center;font-size:14px}
+.mas{text-align:center}.mas h2{font-size:24px}.sig{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:16px;justify-items:stretch}
+.sig a{display:flex;flex-direction:column;align-items:center;gap:8px;background:#F4F3F8;border-radius:0 24px 0 24px;padding:16px 10px;color:var(--m);text-decoration:none;font-weight:700;font-size:14px;line-height:1.25;text-align:center}
+.sig a:hover{background:#fffbe0}.sig b.c{width:64px;height:64px;border-radius:50%;flex:none;background-color:var(--m);color:var(--a);display:grid;place-items:center;font-size:18px;border:3px solid var(--a)}
+.sv{border:1.5px solid #e2e0ea;border-radius:16px;padding:14px;margin:10px 0}.sv.on{border-color:var(--m);background:#fbfaff}.sv .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.sv input[type=range]{width:100%;accent-color:#201452;margin-top:10px}.sv .ok{font-size:13px;font-weight:700;margin-top:6px}.pres{display:flex;gap:10px;align-items:center;background:#fffbe0;border-radius:14px;padding:10px 14px;margin-top:12px}.pres input{max-width:140px}
 .pre{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.pre img{width:64px;height:64px;object-fit:cover;border-radius:10px}
 </style>
 </head>
@@ -93,7 +96,7 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
       const L = carrito(), total = L.reduce((m, x) => m + Number(x.desde || 0), 0);
       if (!L.length) { app.innerHTML = '<div class="card"><h1>Su solicitud está vacía</h1><p class="m">Entre al perfil de un talento y marque los servicios que necesita.</p><a class="btn d" href="./#talentos">Ver los talentos</a></div>'; return; }
       app.innerHTML = `<h1>Mi solicitud</h1><p class="m">PIKAZO coordina todo con los talentos y le da una sola factura.</p>
-        <div class="card">${L.map((x, i) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eee"><span><b>${es(x.nombre)}</b><br><small>${es(x.s)}${x.u ? ' · ' + es(x.u) : ''}</small></span><span style="text-align:right;white-space:nowrap">desde Q${Number(x.desde).toLocaleString('en-US')}<br><button type="button" data-q="${i}" style="border:0;background:none;color:#8a1c1c;font:600 13px Inter,sans-serif;cursor:pointer">Quitar</button></span></div>`).join('')}
+        <div class="card">${L.map((x, i) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eee"><span><b>${es(x.nombre)}</b><br><small>${x.otro ? es(x.otro) : es(x.s) + (x.t === 'hora' ? ' · ' + x.horas + (x.horas === 1 ? ' hora' : ' horas') : x.u ? ' · ' + es(x.u) : '')}</small></span><span style="text-align:right;white-space:nowrap">${x.otro ? 'a cotizar' : 'desde Q' + Number(x.desde).toLocaleString('en-US')}<br><button type="button" data-q="${i}" style="border:0;background:none;color:#8a1c1c;font:600 13px Inter,sans-serif;cursor:pointer">Quitar</button></span></div>`).join('')}
         <p style="text-align:right;font-weight:700;margin:12px 0 0">Total desde Q${total.toLocaleString('en-US')}</p><a href="./#talentos" class="m">+ Agregar otro talento</a></div>
         <form class="card" id="fs" novalidate><label for="sn">Su nombre</label><input id="sn" maxlength="60" autocomplete="name">
         <label for="st">Su teléfono</label><input id="st" inputmode="numeric" maxlength="9" autocomplete="tel" placeholder="8 dígitos">
@@ -103,7 +106,7 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
       app.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const L2 = carrito(); L2.splice(+b.dataset.q, 1); guardar(L2); pinta(); });
       document.getElementById('fs').onsubmit = async e => {
         e.preventDefault(); const $ = id => document.getElementById(id), mal = t => { $('err').innerHTML = `<div class="err" role="alert">${es(t)}</div>`; };
-        const d = { nombre: $('sn').value.trim(), tel: $('st').value.replace(/\D/g, ''), fecha: $('sf').value.trim(), nota: $('sx').value.trim(), items: carrito().map(x => ({ slug: x.slug, s: x.s })) };
+        const d = { nombre: $('sn').value.trim(), tel: $('st').value.replace(/\D/g, ''), fecha: $('sf').value.trim(), nota: $('sx').value.trim(), items: carrito().map(x => x.otro ? { slug: x.slug, otro: x.otro } : { slug: x.slug, s: x.s, horas: x.horas || 1 }) };
         if (d.nombre.length < 2) return mal('Falta su nombre.'); if (!/^[2-7]\d{7}$/.test(d.tel)) return mal('Revise su teléfono: son 8 dígitos.');
         const b = $('se'); b.disabled = true; b.textContent = 'Enviando…';
         const r = await llamar('talento_solicitud', d);
@@ -123,16 +126,45 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
     const L = r.talentos, i = L.indexOf(t), sig = L[(i + 1) % L.length], otros = L.filter(o => o !== t);
     const f = img(t.foto), fotos = (t.fotos || []).map(img).filter(Boolean);
     app.innerHTML = `<div class="card pf">${f ? `<img class="hero" src="${f}" alt="Foto de ${es(t.nombre)}">` : `<div class="av" aria-hidden="true">${es(ini(t.nombre))}</div>`}
-      <h1>${es(t.nombre)}</h1><em>${es(t.dedica)}</em>${insLista(t.insignias).length ? `<div class="bd">${insLista(t.insignias).map(x => `<span>${es(x)}</span>`).join('')}</div>` : ''}${insLista(t.categoria).filter(c => c !== 'Otro').length ? `<p class="m" style="margin:8px 0 0">${es(insLista(t.categoria).filter(c => c !== 'Otro').join(' · '))}</p>` : ''}${t.zona ? `<p class="m" style="margin:4px 0 0">${es(t.zona)}</p>` : ''}</div>
+      <h1>${es(t.nombre)}</h1><em>${es(t.dedica)}</em>${t.seguidores ? `<p style="margin:8px 0 0;font-weight:700">Alcance en redes: ${es(t.seguidores)} seguidores</p>` : ''}${insLista(t.insignias).length ? `<div class="bd">${insLista(t.insignias).map(x => `<span>${es(x)}</span>`).join('')}</div>` : ''}${insLista(t.categoria).filter(c => c !== 'Otro').length ? `<p class="m" style="margin:8px 0 0">${es(insLista(t.categoria).filter(c => c !== 'Otro').join(' · '))}</p>` : ''}${t.zona ? `<p class="m" style="margin:4px 0 0">${es(t.zona)}</p>` : ''}</div>
       <div class="card"><h2 style="font-size:22px">Servicios</h2><p style="white-space:pre-line">${es(t.servicios)}</p>
-      ${(t.precios || []).length ? `<h2 style="font-size:22px;margin-top:18px">Elija lo que necesita</h2><div id="servs">${t.precios.map((p, k) => `<label class="ck" style="justify-content:space-between;border:1px solid #e2e0ea;border-radius:14px;padding:12px;margin:8px 0"><span><input type="checkbox" data-k="${k}" ${enCarrito(t.slug, p.s) ? 'checked' : ''}> <b>${es(p.s)}</b>${p.u ? ' · ' + es(p.u) : ''}</span><span style="white-space:nowrap">desde <b>Q${Number(p.desde).toLocaleString('en-US')}</b></span></label>`).join('')}</div><small>Precio con factura incluida. PIKAZO le confirma el precio final según su evento.</small>` : '<p class="m">Pregúntenos por sus servicios y precios.</p>'}
+      ${(t.precios || []).length ? `<h2 style="font-size:22px;margin-top:18px">Elija lo que necesita</h2>
+        <div class="pres"><label for="pr" style="margin:0;white-space:nowrap">Mi presupuesto Q</label><input id="pr" inputmode="numeric" maxlength="6" placeholder="Opcional"></div>
+        <div id="servs">${t.precios.map((p, k) => `<div class="sv" data-k="${k}"><div class="top"><label class="ck" style="margin:0"><input type="checkbox" data-k="${k}"><span><b>${es(p.s)}</b>${p.t === 'hora' ? '<br><small>Por hora' + (p.min > 1 ? ', mínimo ' + p.min + ' horas' : '') + '</small>' : p.u ? '<br><small>' + es(p.u) + '</small>' : ''}</span></label><span style="white-space:nowrap;text-align:right">desde <b data-q="${k}"></b></span></div>
+          ${p.t === 'hora' ? `<input type="range" min="${p.min}" max="12" step="1" data-h="${k}" aria-label="Horas para ${es(p.s)}"><div class="m" data-hl="${k}"></div>` : ''}<div class="ok" data-ok="${k}"></div></div>`).join('')}</div>
+        <small>Precios con factura de PIKAZO incluida. PIKAZO le confirma el precio final según su evento.</small>` : '<p class="m">Pregúntenos por sus servicios y precios.</p>'}
+      <label for="otro">¿Necesita algo distinto de ${es(t.nombre.split(' ')[0])}?</label><textarea id="otro" maxlength="200" placeholder="Cuéntenos qué necesita y se lo cotizamos"></textarea><button type="button" class="btn d" id="otroB" style="margin-top:10px">Agregar a mi solicitud</button>
       ${fotos.length ? `<div class="gal">${fotos.map(u => `<img src="${u}" alt="Trabajo de ${es(t.nombre)}" loading="lazy">`).join('')}</div>` : ''}
 
       <button class="btn d" type="button" id="comp">Compartir este perfil</button></div>
-      ${otros.length ? `<div class="card"><h2 style="font-size:22px">Conozca a más talentos</h2>
+      ${otros.length ? `<div class="card mas"><h2>Conozca a más talentos</h2><svg viewBox="0 0 150 18" width="120" aria-hidden="true" style="display:block;margin:6px auto 0"><path d="M4 4Q75 26 146 4" fill="none" stroke="#FFD302" stroke-width="6" stroke-linecap="round"/></svg>
         <a class="btn" href="talento.html?t=${encodeURIComponent(sig.slug)}">Siguiente: ${es(sig.nombre)} →</a>
-        <div class="sig">${otros.map(o => `<a href="talento.html?t=${encodeURIComponent(o.slug)}">${img(o.foto) ? `<b class="cara" style="background-image:url('${img(o.foto)}')" aria-hidden="true"></b>` : `<b>${es(ini(o.nombre))}</b>`}<span>${es(o.nombre)}<br><small class="m">${es(o.dedica)}</small></span></a>`).join('')}</div></div>` : ''}`;
-    document.querySelectorAll('#servs input').forEach(c => c.onchange = () => { const p = t.precios[+c.dataset.k]; c.checked ? agregar({ slug: t.slug, nombre: t.nombre, s: p.s, u: p.u, desde: p.desde }) : quitar(t.slug, p.s); barra(); });
+        <div class="sig">${otros.map(o => `<a href="talento.html?t=${encodeURIComponent(o.slug)}">${img(o.foto) ? `<b class="c cara" style="background-image:url('${img(o.foto)}')" aria-hidden="true"></b>` : `<b class="c">${es(ini(o.nombre))}</b>`}<span>${es(o.nombre)}<br><small class="m" style="font-weight:500">${es(o.dedica)}</small></span></a>`).join('')}</div></div>` : ''}`;
+    const Q = n => 'Q' + Number(n).toLocaleString('en-US'), hrs = k => { const r = document.querySelector(`[data-h="${k}"]`); return r ? +r.value : 1; };
+    const ponerCarrito = k => { const p = t.precios[k], c = document.querySelector(`#servs input[type=checkbox][data-k="${k}"]`);
+      if (c.checked) agregar({ slug: t.slug, nombre: t.nombre, s: p.s, u: p.u, t: p.t, horas: hrs(k), desde: p.desde * hrs(k) }); else quitar(t.slug, p.s); barra(); };
+    const pintaServ = () => {   /* precio según las horas, y qué le alcanza con su presupuesto */
+      const pres = Number(($('pr') || {}).value ? $('pr').value.replace(/[^\d]/g, '') : 0);
+      t.precios.forEach((p, k) => {
+        const h = hrs(k), tot = p.desde * h, box = document.querySelector(`.sv[data-k="${k}"]`); if (!box) return;
+        box.querySelector(`[data-q="${k}"]`).textContent = Q(tot);
+        const hl = box.querySelector(`[data-hl="${k}"]`); if (hl) hl.textContent = h + (h === 1 ? ' hora' : ' horas') + ' · ' + Q(p.desde) + ' cada hora';
+        const ok = box.querySelector(`[data-ok="${k}"]`);
+        if (!pres) ok.textContent = '';
+        else if (p.t === 'hora') { const n = Math.floor(pres / p.desde); ok.textContent = n >= p.min ? `Con ${Q(pres)} le alcanza para ${Math.min(n, 12)} ${Math.min(n, 12) === 1 ? 'hora' : 'horas'}.` : `Con ${Q(pres)} no alcanza el mínimo de ${p.min} ${p.min === 1 ? 'hora' : 'horas'}.`; ok.style.color = n >= p.min ? '#1d6b33' : '#8a1c1c'; }
+        else { ok.textContent = tot <= pres ? 'Entra en su presupuesto.' : 'Se pasa de su presupuesto.'; ok.style.color = tot <= pres ? '#1d6b33' : '#8a1c1c'; }
+        box.classList.toggle('on', box.querySelector('input[type=checkbox]').checked);
+      });
+    };
+    const $ = id => document.getElementById(id);
+    t.precios.forEach((p, k) => {
+      const ya = carrito().find(x => x.slug === t.slug && x.s === p.s), r = document.querySelector(`[data-h="${k}"]`), c = document.querySelector(`#servs input[type=checkbox][data-k="${k}"]`);
+      if (r) r.value = ya && ya.horas ? ya.horas : p.min; if (ya) c.checked = true;
+      c.onchange = () => { ponerCarrito(k); pintaServ(); };
+      if (r) r.oninput = () => { if (c.checked) ponerCarrito(k); pintaServ(); };
+    });
+    if ($('pr')) $('pr').oninput = pintaServ; pintaServ();
+    $('otroB').onclick = () => { const v = $('otro').value.trim(); if (v.length < 3) return $('otro').focus(); agregar({ slug: t.slug, nombre: t.nombre, s: 'otro-' + Date.now(), otro: v, desde: 0 }); $('otro').value = ''; $('otroB').textContent = 'Agregado. ¿Algo más?'; barra(); };
     barra();
     document.getElementById('comp').onclick = async () => {
       const u = location.href;
@@ -158,6 +190,10 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
     let pre = {};
     if (tok) { const r = await llamar('talento_ficha', { token: tok }); if (!r || r.error) { app.innerHTML = `<div class="card"><h1>Enlace no disponible</h1><p class="m">${es((r && r.error) || 'Intente de nuevo.')}</p></div>`; return; } pre = r; }
     await bienvenida(pre.nombre);
+    if (tok) { const si = await new Promise(ok => {
+        app.innerHTML = `<div class="card" style="text-align:center"><h1>¿Quiere ser parte de PIKAZO?</h1><p class="m">Si acepta, llene su ficha. Su perfil se publica solo cuando PIKAZO lo revise.</p><button class="btn" type="button" id="si">Acepto participar</button><button class="btn d" type="button" id="no">No, gracias</button></div>`;
+        document.getElementById('si').onclick = () => ok(true); document.getElementById('no').onclick = () => ok(false); });
+      if (!si) { const r = await llamar('talento_no', { token: tok }); app.innerHTML = `<div class="card"><h1>Gracias por responder</h1><p>${r && r.ok ? 'Le avisamos a PIKAZO. Si cambia de opinión, escríbanos cuando quiera.' : es((r && r.error) || 'No se pudo enviar su respuesta.')}</p></div>`; return; } }
     const fotoProp = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(pre.foto || '') ? pre.foto : '';
     app.innerHTML = `<h1>${pre.nombre ? 'Hola, ' + es(pre.nombre.split(' ')[0]) : 'Su perfil de talento'}</h1>
       <p class="m">Llene esta ficha para aparecer en la sección Talentos de la página de PIKAZO. Antes de publicarla, PIKAZO la revisa y le avisa.</p>
@@ -185,7 +221,7 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
     const $ = id => document.getElementById(id);
     ['nombre', 'dedica', 'servicios', 'zona', 'redes', 'whatsapp'].forEach(k => { if (pre[k]) $(k).value = pre[k]; }); const preCats = insLista(pre.categoria); $('cats').querySelectorAll('input').forEach(c => { c.checked = preCats.indexOf(c.value) >= 0; });
     const filaPr = (p = {}) => { const d = document.createElement('div'); d.className = 'pr'; d.style.cssText = 'display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;margin-top:8px';
-      d.innerHTML = `<input placeholder="Servicio (ej. anfitriona de evento)" maxlength="60" value="${es(p.s || '')}"><input inputmode="numeric" placeholder="Q" maxlength="6" value="${p.q || ''}"><input placeholder="Por (ej. evento de 4 horas)" maxlength="30" value="${es(p.u || '')}" style="grid-column:1/-1">`; $('prs').appendChild(d); };
+      d.innerHTML = `<input placeholder="Servicio (ej. conducción de evento)" maxlength="60" value="${es(p.s || '')}"><input inputmode="numeric" placeholder="Q" maxlength="6" value="${p.q || ''}"><select style="font:inherit;padding:12px;border:1.5px solid #cfcbe0;border-radius:12px;background:#fff;color:var(--m)"><option value="fijo">Precio fijo</option><option value="hora" ${p.t === 'hora' ? 'selected' : ''}>Por hora</option></select><input inputmode="numeric" placeholder="Mínimo de horas" maxlength="2" value="${p.t === 'hora' && p.min ? p.min : ''}"><input placeholder="Detalle (ej. incluye guion)" maxlength="30" value="${es(p.u || '')}" style="grid-column:1/-1">`; $('prs').appendChild(d); };
     (Array.isArray(pre.precios) && pre.precios.length ? pre.precios : [{}]).forEach(filaPr); $('mas').onclick = () => filaPr();
     const pintaRef = () => { const cs = [...$('cats').querySelectorAll('input:checked')].map(c => c.value); $('pref').hidden = !cs.length;
       $('pref').innerHTML = 'Precio sugerido de referencia (usted pone el suyo):' + cs.map(c => `<br><b>${es(c)}:</b> ${es(PRECIO_REF[c] || 'Según el servicio')}`).join(''); };
@@ -222,7 +258,7 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
     }
     $('f').onsubmit = async e => {
       e.preventDefault(); $('err').innerHTML = '';
-      const d = { nombre: $('nombre').value.trim(), dedica: $('dedica').value.trim(), servicios: $('servicios').value.trim(), precios: [...document.querySelectorAll('#prs .pr')].map(r => { const i = r.querySelectorAll('input'); return { s: i[0].value.trim(), q: Number(i[1].value.replace(/[^\d]/g, '')), u: i[2].value.trim() }; }).filter(x => x.s && x.q > 0), compromiso: $('compromiso').checked, zona: $('zona').value.trim(), redes: $('redes').value.trim(), whatsapp: $('whatsapp').value.replace(/\D/g, ''), autoriza: $('autoriza').checked, categoria: [...$('cats').querySelectorAll('input:checked')].map(c => c.value), insignias: [...elegidas], token: tok, usarFotoEnviada: usarProp() };
+      const d = { nombre: $('nombre').value.trim(), dedica: $('dedica').value.trim(), servicios: $('servicios').value.trim(), precios: [...document.querySelectorAll('#prs .pr')].map(r => { const i = r.querySelectorAll('input'), tipo = r.querySelector('select').value; return { s: i[0].value.trim(), q: Number(i[1].value.replace(/[^\d]/g, '')), t: tipo, min: tipo === 'hora' ? Number(i[2].value.replace(/[^\d]/g, '')) || 1 : 1, u: i[3].value.trim() }; }).filter(x => x.s && x.q > 0), compromiso: $('compromiso').checked, zona: $('zona').value.trim(), redes: $('redes').value.trim(), whatsapp: $('whatsapp').value.replace(/\D/g, ''), autoriza: $('autoriza').checked, categoria: [...$('cats').querySelectorAll('input:checked')].map(c => c.value), insignias: [...elegidas], token: tok, usarFotoEnviada: usarProp() };
       const foto = $('foto').files[0], fotos = [...$('fotos').files].slice(0, 3);
       if (d.nombre.length < 2) return mal('Falta su nombre artístico.');
       if (d.dedica.length < 3) return mal('Falta a qué se dedica.');
