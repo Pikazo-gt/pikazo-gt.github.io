@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIKAZO · Talentos</title>
+<meta name="description" content="Talentos de Chiquimula que trabajan con PIKAZO.">
+<meta name="theme-color" content="#201452">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--m:#201452;--a:#FFD302;--t:#4a4566;--h:'Bricolage Grotesque',system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#F4F3F8;color:var(--m);font:16px/1.6 Inter,system-ui,sans-serif}
+header{background:var(--m);padding:14px 20px;display:flex;align-items:center;gap:12px}header a{color:#fff;font-weight:700;text-decoration:none;display:flex;align-items:center;gap:10px}
+main{max-width:640px;margin:0 auto;padding:24px 18px 60px}h1,h2{font-family:var(--h);font-weight:800;line-height:1.1;margin:0}
+.card{background:#fff;border:1px solid #e2e0ea;border-radius:0 32px 0 32px;padding:22px;margin-top:18px}
+label{display:block;font-weight:600;margin:16px 0 6px;font-size:15px}small,.m{color:var(--t);font-size:14px}
+input,textarea{width:100%;font:inherit;padding:12px 14px;border:1.5px solid #cfcbe0;border-radius:12px;background:#fff;color:var(--m)}textarea{min-height:96px;resize:vertical}
+input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;align-items:flex-start;font-weight:500}.ck input{width:22px;height:22px;flex:none;margin-top:2px}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:50px;padding:0 24px;border:0;border-radius:999px;background:var(--a);color:var(--m);font:700 16px Inter,sans-serif;text-decoration:none;cursor:pointer;margin-top:20px;width:100%}
+.btn.d{background:var(--m);color:#fff}.btn[disabled]{opacity:.6}
+.err{background:#fff0f0;border:1px solid #f1b3b3;color:#8a1c1c;border-radius:12px;padding:10px 14px;margin-top:14px}
+.pf{text-align:center}.pf img.av,.pf .av{width:150px;height:150px;border-radius:50%;object-fit:cover;border:5px solid var(--a);display:grid;place-items:center;margin:0 auto 14px;background:var(--m);color:var(--a);font:800 44px var(--h)}
+.pf em{display:block;font-style:normal;font-weight:700;margin-top:6px}.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
+.pre{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.pre img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+</style>
+</head>
+<body>
+<header><a href="./"><img src="assets/logo-negativo.svg" alt="" width="38" height="36">PIKAZO</a></header>
+<main id="app"><p class="m">Cargando…</p></main>
+<script>
+/* PIKAZO · Talentos: ficha para que el talento la llene (talento.html) y su perfil para compartir (talento.html?t=nombre) */
+(() => {
+  const SRV = 'https://script.google.com/macros/s/AKfycbxRbX_eMu5S241BdiOD4k9HlVqqBaDCQBVLGHXOPRc0sL6x9niw_iaX-6uXo92x7Pe6/exec';
+  const app = document.getElementById('app'), q = new URLSearchParams(location.search), slug = (q.get('t') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+  const es = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const img = u => /^https:\/\/lh3\.googleusercontent\.com\/d\/[-\w]+=s\d+$/.test(u || '') ? u : '';
+  async function llamar(accion, d) {
+    try { return await (await fetch(SRV, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion, d: d || {} }) })).json(); }
+    catch (e) { return { error: 'Sin conexión. Intente de nuevo en un momento.' }; }
+  }
+  const ini = n => String(n).replace(/^Licda?\.\s*/, '').split(' ').slice(0, 2).map(w => w[0] || '').join('');
+  const enlace = r => /^https:\/\/(www\.)?(facebook|instagram|tiktok|youtube|x|twitter)\.com\/\S+$/i.test(r) ? `<a href="${es(r)}" target="_blank" rel="noopener nofollow">${es(r.replace(/^https:\/\/(www\.)?/, ''))}</a>` : es(r);
+
+  async function perfil() {
+    document.title = 'PIKAZO · Talento';
+    const r = await llamar('talentos'), t = r && r.talentos ? r.talentos.find(x => x.slug === slug) : null;
+    if (!t) { app.innerHTML = '<div class="card"><h1>Perfil no disponible</h1><p class="m">Este talento todavía no está publicado o el enlace cambió.</p><a class="btn d" href="./#talentos">Ver los talentos</a></div>'; return; }
+    document.title = 'PIKAZO · ' + t.nombre;
+    const f = img(t.foto), fotos = (t.fotos || []).map(img).filter(Boolean);
+    app.innerHTML = `<div class="card pf">${f ? `<img class="av" src="${f}" alt="Foto de ${es(t.nombre)}">` : `<div class="av" aria-hidden="true">${es(ini(t.nombre))}</div>`}
+      <h1>${es(t.nombre)}</h1><em>${es(t.dedica)}</em>${t.zona ? `<p class="m" style="margin:4px 0 0">${es(t.zona)}</p>` : ''}</div>
+      <div class="card"><h2 style="font-size:22px">Servicios</h2><p style="white-space:pre-line">${es(t.servicios)}</p>
+      ${t.redes ? `<p class="m"><b>Redes:</b> ${t.redes.split(/[\s,]+/).filter(Boolean).map(enlace).join(' · ')}</p>` : ''}
+      ${fotos.length ? `<div class="gal">${fotos.map(u => `<img src="${u}" alt="Trabajo de ${es(t.nombre)}" loading="lazy">`).join('')}</div>` : ''}
+      ${t.whatsapp ? `<a class="btn" href="https://wa.me/502${es(t.whatsapp)}?text=${encodeURIComponent('Hola ' + t.nombre.split(' ')[0] + ', lo encontré en la página de PIKAZO.')}" target="_blank" rel="noopener">Escribir por WhatsApp</a>` : ''}
+      <button class="btn d" type="button" id="comp">Compartir este perfil</button></div>`;
+    document.getElementById('comp').onclick = async () => {
+      const u = location.href;
+      try { if (navigator.share) await navigator.share({ title: t.nombre + ' · PIKAZO', url: u }); else { await navigator.clipboard.writeText(u); document.getElementById('comp').textContent = 'Enlace copiado'; } } catch (e) { /* canceló */ }
+    };
+  }
+
+  function ficha() {
+    app.innerHTML = `<h1>Su perfil de talento</h1>
+      <p class="m">Llene esta ficha para aparecer en la sección Talentos de la página de PIKAZO. Antes de publicarla, PIKAZO la revisa y le avisa.</p>
+      <form class="card" id="f" novalidate>
+        <label for="nombre">Nombre artístico o como quiere aparecer</label><input id="nombre" maxlength="60" autocomplete="name" required>
+        <label for="dedica">¿A qué se dedica?</label><input id="dedica" maxlength="80" placeholder="Ejemplo: fotógrafo, locutora, conductor de eventos">
+        <label for="servicios">¿Qué servicios ofrece?</label><textarea id="servicios" maxlength="600" placeholder="Cuéntenos qué hace, para quién y cómo trabaja."></textarea>
+        <label for="zona">¿En qué zona trabaja?</label><input id="zona" maxlength="80" placeholder="Ejemplo: Chiquimula y alrededores">
+        <label for="redes">Sus redes sociales</label><input id="redes" maxlength="300" placeholder="Enlaces a Facebook, Instagram o TikTok"><small>Pegue los enlaces separados por espacios.</small>
+        <label for="whatsapp">Su número de WhatsApp</label><input id="whatsapp" inputmode="numeric" maxlength="9" autocomplete="tel" placeholder="8 dígitos"><small>Los clientes le escribirán a este número.</small>
+        <label for="foto">Su foto de perfil</label><input id="foto" type="file" accept="image/jpeg,image/png,image/webp"><small>De preferencia cuadrada, donde se le vea bien la cara.</small><div class="pre" id="pf"></div>
+        <label for="fotos">Hasta 3 fotos de sus trabajos</label><input id="fotos" type="file" accept="image/jpeg,image/png,image/webp" multiple><div class="pre" id="pt"></div>
+        <label class="ck"><input type="checkbox" id="autoriza"><span>Autorizo a PIKAZO a publicar en su página mi nombre, mis servicios, mis redes, mi WhatsApp y las fotos que envío.</span></label>
+        <div id="err"></div>
+        <button class="btn" type="submit" id="env">Enviar mi ficha</button>
+      </form>`;
+    const $ = id => document.getElementById(id), vista = (inp, box) => inp.onchange = () => { box.innerHTML = [...inp.files].slice(0, 3).map(f => `<img src="${URL.createObjectURL(f)}" alt="">`).join(''); };
+    vista($('foto'), $('pf')); vista($('fotos'), $('pt'));
+    const mal = t => { $('err').innerHTML = `<div class="err" role="alert">${es(t)}</div>`; };
+    async function subir(f, b, txt) {
+      const r = await llamar('t_subir_ini', { nombre: f.name, mime: f.type, tam: f.size }); if (!r || r.error) throw new Error((r && r.error) || 'No se pudo subir la foto.');
+      for (let n = 0; n * r.parte < f.size; n++) {
+        const buf = new Uint8Array(await f.slice(n * r.parte, Math.min(f.size, (n + 1) * r.parte)).arrayBuffer()); let bin = '';
+        for (let k = 0; k < buf.length; k += 32768) bin += String.fromCharCode.apply(null, buf.subarray(k, k + 32768));
+        b.textContent = txt;
+        const p = await llamar('t_subir_parte', { sid: r.sid, n, b64: btoa(bin) }); if (!p || p.error) throw new Error((p && p.error) || 'No se pudo subir la foto.');
+        if (p.archivo) return p.archivo;
+      }
+      throw new Error('No se pudo subir la foto.');
+    }
+    $('f').onsubmit = async e => {
+      e.preventDefault(); $('err').innerHTML = '';
+      const d = { nombre: $('nombre').value.trim(), dedica: $('dedica').value.trim(), servicios: $('servicios').value.trim(), zona: $('zona').value.trim(), redes: $('redes').value.trim(), whatsapp: $('whatsapp').value.replace(/\D/g, ''), autoriza: $('autoriza').checked };
+      const foto = $('foto').files[0], fotos = [...$('fotos').files].slice(0, 3);
+      if (d.nombre.length < 2) return mal('Falta su nombre artístico.');
+      if (d.dedica.length < 3) return mal('Falta a qué se dedica.');
+      if (d.servicios.length < 5) return mal('Falta describir sus servicios.');
+      if (!/^[2-7]\d{7}$/.test(d.whatsapp)) return mal('Revise su número de WhatsApp: son 8 dígitos.');
+      if (!foto) return mal('Falta su foto de perfil.');
+      if ([foto].concat(fotos).some(f => f.size > 10 * 1024 * 1024)) return mal('Cada foto debe pesar menos de 10 MB.');
+      if (!d.autoriza) return mal('Falta marcar la autorización para publicar.');
+      const b = $('env'); b.disabled = true;
+      try {
+        d.foto = await subir(foto, b, 'Subiendo su foto…'); d.fotos = [];
+        for (let i = 0; i < fotos.length; i++) d.fotos.push(await subir(fotos[i], b, `Subiendo foto de trabajo ${i + 1} de ${fotos.length}…`));
+        b.textContent = 'Enviando…';
+        const r = await llamar('talento_enviar', d); if (!r || r.error) throw new Error((r && r.error) || 'No se pudo enviar.');
+        app.innerHTML = '<div class="card"><h1>¡Gracias!</h1><p>Su ficha llegó a PIKAZO. Le avisaremos cuando su perfil esté publicado.</p><a class="btn d" href="./">Ver la página de PIKAZO</a></div>';
+      } catch (x) { mal(x.message); b.disabled = false; b.textContent = 'Enviar mi ficha'; }
+    };
+  }
+  slug ? perfil() : ficha();
+})();
+</script>
+</body>
+</html>

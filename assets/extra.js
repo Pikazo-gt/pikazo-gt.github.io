@@ -15,8 +15,16 @@
   ];
   const ini = n => n.replace(/^Licda\.\s*/, '').split(' ').slice(0, 2).map(w => w[0]).join('');
   const t = $('tal');
-  if (t) t.innerHTML = TAL.map(p => `<article class="ta"><div class="av" aria-hidden="true">${es(ini(p[0]))}</div><div><h3>${es(p[0])}</h3><em>${es(p[1])}</em><p>${es(p[2])}</p>
-    <a href="${WA}${p[3] ? '502' + p[3] : MIO}?text=${encodeURIComponent(p[3] ? 'Hola ' + p[0].replace(/^Licda\.\s*/, '').split(' ')[0] + ', lo encontré en la página de PIKAZO.' : 'Hola Pikazo, quiero contactar a ' + p[0] + '.')}" target="_blank" rel="noopener">${p[3] ? 'Escribirle por WhatsApp' : 'Contactar por PIKAZO'}</a></div></article>`).join('');
+  const tarjeta = p => `<article class="ta"><div class="av" aria-hidden="true">${es(ini(p[0]))}</div><div><h3>${es(p[0])}</h3><em>${es(p[1])}</em><p>${es(p[2])}</p>
+    <a href="${WA}${p[3] ? '502' + p[3] : MIO}?text=${encodeURIComponent(p[3] ? 'Hola ' + p[0].replace(/^Licda\.\s*/, '').split(' ')[0] + ', lo encontré en la página de PIKAZO.' : 'Hola Pikazo, quiero contactar a ' + p[0] + '.')}" target="_blank" rel="noopener">${p[3] ? 'Escribirle por WhatsApp' : 'Contactar por PIKAZO'}</a></div></article>`;
+  const fotoOk = u => /^https:\/\/lh3\.googleusercontent\.com\/d\/[-\w]+=s\d+$/.test(u || '') ? u : '';
+  const tarjetaSrv = x => `<article class="ta">${fotoOk(x.foto) ? `<img class="av" src="${fotoOk(x.foto)}" alt="" loading="lazy" style="object-fit:cover">` : `<div class="av" aria-hidden="true">${es(ini(x.nombre))}</div>`}<div><h3>${es(x.nombre)}</h3><em>${es(x.dedica)}</em><p>${es(String(x.servicios).slice(0, 140))}</p>
+    <a href="talento.html?t=${encodeURIComponent(x.slug)}">Ver su perfil</a></div></article>`;
+  if (t) t.innerHTML = TAL.map(tarjeta).join('');
+  if (t && window.PIKAZO_SRV) fetch(window.PIKAZO_SRV, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'talentos', d: {} }) })
+    .then(r => r.json()).then(r => { const L = (r && r.talentos) || []; if (!L.length) return;   /* los aprobados en el panel van primero; los de la lista fija que no estén, después */
+      const key = n => String(n).replace(/^Licda?\.\s*/, '').toLowerCase().split(' ').slice(0, 2).join(' ');
+      const ya = L.map(x => key(x.nombre)); t.innerHTML = L.map(tarjetaSrv).join('') + TAL.filter(p => ya.indexOf(key(p[0])) < 0).map(tarjeta).join(''); }).catch(() => {});
 
   /* ---- Lo más nuevo: el bloque del inicio que va rotando solo (promos, tips, talentos y trabajos) ---- */
   let TIPS = [], pos = 0, reloj = null, quieto = false;
