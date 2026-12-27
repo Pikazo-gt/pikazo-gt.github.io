@@ -48,16 +48,16 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
 (() => {
   const SRV = 'https://script.google.com/macros/s/AKfycbxRbX_eMu5S241BdiOD4k9HlVqqBaDCQBVLGHXOPRc0sL6x9niw_iaX-6uXo92x7Pe6/exec';
   const app = document.getElementById('app'), q = new URLSearchParams(location.search), slug = (q.get('t') || '').toLowerCase().replace(/[^a-z0-9-]/g, ''), tok = (q.get('f') || '').replace(/[^\w-]/g, '');
-  const CATS = ['Anfitriones', 'Conductores', 'Locución', 'Fotografía y video', 'Eventos', 'Comunicación', 'Creadores de contenido', 'Otro'];
+  const CATS = ['Anfitriones', 'Recepcionistas', 'Meseros', 'Modelaje de producto', 'Conductores', 'Locución', 'Fotografía y video', 'Eventos', 'Comunicación', 'Creadores de contenido', 'Otro'];
   /* insignias: lo que sabe hacer. Cada una sugiere otras que suelen ir de la mano */
-  const INS = { 'Locución': ['Conducción', 'Perifoneo', 'Doblaje'], 'Conducción': ['Anfitrión', 'Animación', 'Locución'], 'Anfitrión': ['Protocolo', 'Atención al cliente', 'Conducción'], 'Animación': ['Conducción', 'Baile', 'Dinámicas para niños'],
+  const INS = { 'Locución': ['Conducción', 'Perifoneo', 'Doblaje'], 'Conducción': ['Anfitrión', 'Animación', 'Locución'], 'Anfitrión': ['Protocolo', 'Atención al cliente', 'Conducción'], 'Recepción': ['Protocolo', 'Atención al cliente', 'Anfitrión'], 'Mesero': ['Atención al cliente', 'Protocolo', 'Recepción'], 'Animación': ['Conducción', 'Baile', 'Dinámicas para niños'],
     'Manejo de cámara': ['Edición de video', 'Fotografía', 'Iluminación'], 'Fotografía': ['Edición de fotos', 'Manejo de cámara', 'Iluminación'], 'Edición de video': ['Manejo de cámara', 'Guion', 'Redes sociales'],
     'Redes sociales': ['Guion', 'Edición de video', 'Fotografía'], 'Coordinación de eventos': ['Protocolo', 'Decoración', 'Anfitrión'], 'Protocolo': ['Anfitrión', 'Coordinación de eventos', 'Atención al cliente'],
-    'Modelaje': ['Anfitrión', 'Actuación', 'Pasarela'], 'Actuación': ['Locución', 'Modelaje', 'Animación'], 'Canto': ['Animación', 'Locución', 'Música en vivo'], 'Baile': ['Animación', 'Coreografía', 'Modelaje'],
-    'Maquillaje': ['Peinado', 'Fotografía', 'Modelaje'], 'Decoración': ['Coordinación de eventos', 'Manualidades', 'Fotografía'] };
+    'Modelaje de producto': ['Fotos de producto', 'Videos de producto', 'Protocolo'], 'Actuación': ['Locución', 'Videos de producto', 'Animación'], 'Canto': ['Animación', 'Locución', 'Música en vivo'], 'Baile': ['Animación', 'Coreografía', 'Actuación'],
+    'Maquillaje': ['Peinado', 'Fotografía', 'Modelaje de producto'], 'Decoración': ['Coordinación de eventos', 'Manualidades', 'Fotografía'] };
   const BASE = Object.keys(INS);
   /* precio de referencia por sección (sugerencia de PIKAZO para Chiquimula; cada talento pone el suyo) */
-  const PRECIO_REF = { 'Anfitriones': 'Q300 a Q600 por evento de 3 a 4 horas', 'Conductores': 'Q500 a Q1,200 por evento', 'Locución': 'Q150 a Q400 por spot grabado; perifoneo Q150 a Q300 por hora',
+  const PRECIO_REF = { 'Anfitriones': 'Q300 a Q600 por evento de 3 a 4 horas', 'Recepcionistas': 'Q250 a Q500 por evento', 'Meseros': 'Q150 a Q300 por evento', 'Modelaje de producto': 'Q300 a Q800 por sesión de fotos o video', 'Conductores': 'Q500 a Q1,200 por evento', 'Locución': 'Q150 a Q400 por spot grabado; perifoneo Q150 a Q300 por hora',
     'Fotografía y video': 'Fotos de evento Q800 a Q2,000; video Q1,200 a Q3,000', 'Eventos': 'Desde Q1,000, o 10 a 15 % del presupuesto del evento', 'Comunicación': 'Q400 a Q1,500 por proyecto',
     'Creadores de contenido': 'Q300 a Q800 por video o publicación', 'Otro': 'Según el servicio' };
   /* bienvenida: A = «Hemos visto su talento», B = «Le hemos estado observando» (PIKAZO elige) */
@@ -72,6 +72,47 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
   const ini = n => String(n).replace(/^Licda?\.\s*/, '').split(' ').slice(0, 2).map(w => w[0] || '').join('');
   const enlace = r => /^https:\/\/(www\.)?(facebook|instagram|tiktok|youtube|x|twitter)\.com\/\S+$/i.test(r) ? `<a href="${es(r)}" target="_blank" rel="noopener nofollow">${es(r.replace(/^https:\/\/(www\.)?/, ''))}</a>` : es(r);
 
+  /* «Mi solicitud»: lo que el cliente va eligiendo, de uno o varios talentos (se guarda solo en su teléfono) */
+  const MIO = '50230967362', K = 'pkz_solicitud';
+  const carrito = () => { try { return JSON.parse(localStorage.getItem(K) || '[]'); } catch (e) { return []; } };
+  const guardar = L => { try { localStorage.setItem(K, JSON.stringify(L)); } catch (e) { /* nada */ } };
+  const enCarrito = (slug, srv) => carrito().some(x => x.slug === slug && x.s === srv);
+  const agregar = it => { const L = carrito().filter(x => !(x.slug === it.slug && x.s === it.s)); L.push(it); guardar(L); };
+  const quitar = (slug, srv) => guardar(carrito().filter(x => !(x.slug === slug && x.s === srv)));
+  function barra() {
+    let b = document.getElementById('bar'); const L = carrito();
+    if (!L.length) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('a'); b.id = 'bar'; b.href = 'talento.html?solicitud=1'; b.className = 'btn'; b.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;width:auto;max-width:560px;margin:0 auto;box-shadow:0 10px 30px rgba(32,20,82,.35);z-index:5'; document.body.appendChild(b); }
+    b.textContent = `Ver mi solicitud (${L.length}) · desde Q${L.reduce((m, x) => m + Number(x.desde || 0), 0).toLocaleString('en-US')}`;
+  }
+  async function solicitud() {
+    document.title = 'PIKAZO · Mi solicitud';
+    const pinta = () => {
+      const L = carrito(), total = L.reduce((m, x) => m + Number(x.desde || 0), 0);
+      if (!L.length) { app.innerHTML = '<div class="card"><h1>Su solicitud está vacía</h1><p class="m">Entre al perfil de un talento y marque los servicios que necesita.</p><a class="btn d" href="./#talentos">Ver los talentos</a></div>'; return; }
+      app.innerHTML = `<h1>Mi solicitud</h1><p class="m">PIKAZO coordina todo con los talentos y le da una sola factura.</p>
+        <div class="card">${L.map((x, i) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eee"><span><b>${es(x.nombre)}</b><br><small>${es(x.s)}${x.u ? ' · ' + es(x.u) : ''}</small></span><span style="text-align:right;white-space:nowrap">desde Q${Number(x.desde).toLocaleString('en-US')}<br><button type="button" data-q="${i}" style="border:0;background:none;color:#8a1c1c;font:600 13px Inter,sans-serif;cursor:pointer">Quitar</button></span></div>`).join('')}
+        <p style="text-align:right;font-weight:700;margin:12px 0 0">Total desde Q${total.toLocaleString('en-US')}</p><a href="./#talentos" class="m">+ Agregar otro talento</a></div>
+        <form class="card" id="fs" novalidate><label for="sn">Su nombre</label><input id="sn" maxlength="60" autocomplete="name">
+        <label for="st">Su teléfono</label><input id="st" inputmode="numeric" maxlength="9" autocomplete="tel" placeholder="8 dígitos">
+        <label for="sf">Fecha y lugar del evento (si ya los tiene)</label><input id="sf" maxlength="60">
+        <label for="sx">Algo más que debamos saber</label><textarea id="sx" maxlength="400"></textarea><div id="err"></div>
+        <button class="btn" type="submit" id="se">Enviar solicitud</button></form>`;
+      app.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const L2 = carrito(); L2.splice(+b.dataset.q, 1); guardar(L2); pinta(); });
+      document.getElementById('fs').onsubmit = async e => {
+        e.preventDefault(); const $ = id => document.getElementById(id), mal = t => { $('err').innerHTML = `<div class="err" role="alert">${es(t)}</div>`; };
+        const d = { nombre: $('sn').value.trim(), tel: $('st').value.replace(/\D/g, ''), fecha: $('sf').value.trim(), nota: $('sx').value.trim(), items: carrito().map(x => ({ slug: x.slug, s: x.s })) };
+        if (d.nombre.length < 2) return mal('Falta su nombre.'); if (!/^[2-7]\d{7}$/.test(d.tel)) return mal('Revise su teléfono: son 8 dígitos.');
+        const b = $('se'); b.disabled = true; b.textContent = 'Enviando…';
+        const r = await llamar('talento_solicitud', d);
+        if (!r || r.error) { b.disabled = false; b.textContent = 'Enviar solicitud'; return mal((r && r.error) || 'No se pudo enviar.'); }
+        guardar([]);
+        const msg = `Hola PIKAZO, mi nombre es ${d.nombre}. Le hice una solicitud de talentos, el número de orden es ${r.id}.\n${r.lineas.join('\n')}\nTotal desde Q${r.total}.`;
+        app.innerHTML = `<div class="card"><h1>¡Solicitud recibida!</h1><p>Su número de orden es <b>${es(r.id)}</b>. PIKAZO le confirma disponibilidad y precio final.</p><a class="btn" href="https://wa.me/${MIO}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Avisar por WhatsApp</a></div>`;
+      };
+    };
+    pinta();
+  }
   async function perfil() {
     document.title = 'PIKAZO · Talento';
     const r = await llamar('talentos'), t = r && r.talentos ? r.talentos.find(x => x.slug === slug) : null;
@@ -82,14 +123,15 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
     app.innerHTML = `<div class="card pf">${f ? `<img class="av" src="${f}" alt="Foto de ${es(t.nombre)}">` : `<div class="av" aria-hidden="true">${es(ini(t.nombre))}</div>`}
       <h1>${es(t.nombre)}</h1><em>${es(t.dedica)}</em>${insLista(t.insignias).length ? `<div class="bd">${insLista(t.insignias).map(x => `<span>${es(x)}</span>`).join('')}</div>` : ''}${insLista(t.categoria).filter(c => c !== 'Otro').length ? `<p class="m" style="margin:8px 0 0">${es(insLista(t.categoria).filter(c => c !== 'Otro').join(' · '))}</p>` : ''}${t.zona ? `<p class="m" style="margin:4px 0 0">${es(t.zona)}</p>` : ''}</div>
       <div class="card"><h2 style="font-size:22px">Servicios</h2><p style="white-space:pre-line">${es(t.servicios)}</p>
-      ${t.precios ? `<h2 style="font-size:22px;margin-top:18px">Precios</h2><p style="white-space:pre-line">${es(t.precios)}</p>` : ''}
-      ${t.redes ? `<p class="m"><b>Redes:</b> ${t.redes.split(/[\s,]+/).filter(Boolean).map(enlace).join(' · ')}</p>` : ''}
+      ${(t.precios || []).length ? `<h2 style="font-size:22px;margin-top:18px">Elija lo que necesita</h2><div id="servs">${t.precios.map((p, k) => `<label class="ck" style="justify-content:space-between;border:1px solid #e2e0ea;border-radius:14px;padding:12px;margin:8px 0"><span><input type="checkbox" data-k="${k}" ${enCarrito(t.slug, p.s) ? 'checked' : ''}> <b>${es(p.s)}</b>${p.u ? ' · ' + es(p.u) : ''}</span><span style="white-space:nowrap">desde <b>Q${Number(p.desde).toLocaleString('en-US')}</b></span></label>`).join('')}</div><small>Precio con factura incluida. PIKAZO le confirma el precio final según su evento.</small>` : '<p class="m">Pregúntenos por sus servicios y precios.</p>'}
       ${fotos.length ? `<div class="gal">${fotos.map(u => `<img src="${u}" alt="Trabajo de ${es(t.nombre)}" loading="lazy">`).join('')}</div>` : ''}
-      ${t.whatsapp ? `<a class="btn" href="https://wa.me/502${es(t.whatsapp)}?text=${encodeURIComponent('Hola ' + t.nombre.split(' ')[0] + ', lo encontré en la página de PIKAZO.')}" target="_blank" rel="noopener">Escribir por WhatsApp</a>` : ''}
+
       <button class="btn d" type="button" id="comp">Compartir este perfil</button></div>
       ${otros.length ? `<div class="card"><h2 style="font-size:22px">Conozca a más talentos</h2>
         <a class="btn" href="talento.html?t=${encodeURIComponent(sig.slug)}">Siguiente: ${es(sig.nombre)} →</a>
         <div class="sig">${otros.map(o => `<a href="talento.html?t=${encodeURIComponent(o.slug)}">${img(o.foto) ? `<img src="${img(o.foto)}" alt="">` : `<b>${es(ini(o.nombre))}</b>`}<span>${es(o.nombre)}<br><small class="m">${es(o.dedica)}</small></span></a>`).join('')}</div></div>` : ''}`;
+    document.querySelectorAll('#servs input').forEach(c => c.onchange = () => { const p = t.precios[+c.dataset.k]; c.checked ? agregar({ slug: t.slug, nombre: t.nombre, s: p.s, u: p.u, desde: p.desde }) : quitar(t.slug, p.s); barra(); });
+    barra();
     document.getElementById('comp').onclick = async () => {
       const u = location.href;
       try { if (navigator.share) await navigator.share({ title: t.nombre + ' · PIKAZO', url: u }); else { await navigator.clipboard.writeText(u); document.getElementById('comp').textContent = 'Enlace copiado'; } } catch (e) { /* canceló */ }
@@ -123,19 +165,26 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
         <label>¿En qué secciones quiere aparecer?</label><small>Puede marcar varias, por ejemplo Eventos y Anfitriones.</small><div class="ins" id="cats">${CATS.map(c => `<label><input type="checkbox" value="${c}">${c}</label>`).join('')}</div>
         <label>Sus insignias: lo que sabe hacer</label><small>Elija las que lo representan. Salen debajo de su título.</small><div class="ins" id="ins"></div><div id="sug"></div>
         <label for="servicios">¿Qué servicios ofrece?</label><textarea id="servicios" maxlength="600" placeholder="Cuéntenos qué hace, para quién y cómo trabaja."></textarea>
-        <label for="precios">Sus precios</label><textarea id="precios" maxlength="600" placeholder="Ejemplo: evento de 3 horas Q500; sesión de fotos Q350"></textarea><div class="sug" id="pref" hidden></div>
+        <label>Sus servicios y precios</label><small>Ponga cuánto cobra usted por cada servicio. Este precio solo lo ve PIKAZO; en la página sale el precio con la factura de PIKAZO incluida.</small>
+        <div id="prs"></div><button type="button" id="mas" style="font:600 14px Inter,sans-serif;border:1.5px dashed #cfcbe0;background:#fff;border-radius:12px;padding:10px 14px;margin-top:8px;cursor:pointer;color:var(--m)">+ Agregar otro servicio</button><div class="sug" id="pref" hidden></div>
         <label for="zona">¿En qué zona trabaja?</label><input id="zona" maxlength="80" placeholder="Ejemplo: Chiquimula y alrededores">
-        <label for="redes">Sus redes sociales</label><input id="redes" maxlength="300" placeholder="Enlaces a Facebook, Instagram o TikTok"><small>Pegue los enlaces separados por espacios.</small>
-        <label for="whatsapp">Su número de WhatsApp</label><input id="whatsapp" inputmode="numeric" maxlength="9" autocomplete="tel" placeholder="8 dígitos"><small>Los clientes le escribirán a este número.</small>
+        <label for="redes">Sus redes sociales</label><input id="redes" maxlength="300" placeholder="Enlaces a Facebook, Instagram o TikTok"><small>Solo las ve PIKAZO, para conocer su trabajo.</small>
+        <label for="whatsapp">Su número de WhatsApp</label><input id="whatsapp" inputmode="numeric" maxlength="9" autocomplete="tel" placeholder="8 dígitos"><small>Solo lo ve PIKAZO. Los clientes nos contactan a nosotros y nosotros le avisamos a usted.</small>
         ${fotoProp ? `<label>Su foto de perfil</label><div class="op"><img src="${fotoProp}" alt="Foto que le preparó PIKAZO"><div><label class="ck" style="margin:0"><input type="radio" name="fo" value="usar" checked><span>Usar esta foto que me enviaron</span></label><label class="ck" style="margin:8px 0 0"><input type="radio" name="fo" value="nueva"><span>Prefiero subir otra</span></label></div></div><div id="fnueva" hidden>` : '<div>'}
         <label for="foto">${fotoProp ? 'Su foto nueva' : 'Su foto de perfil'}</label><input id="foto" type="file" accept="image/jpeg,image/png,image/webp"><small>De preferencia cuadrada, donde se le vea bien la cara.</small><div class="pre" id="pf"></div></div>
+        <div class="sug" style="background:#f4f3f8;border-color:#cfcbe0"><b>Guía para sus fotos:</b> fotos profesionales, con buena luz y vestimenta formal o de trabajo. No use fotos con ropa reveladora, poses sugerentes ni alcohol. PIKAZO es para eventos serios y negocios.</div>
         <label for="fotos">Hasta 3 fotos de sus trabajos</label><input id="fotos" type="file" accept="image/jpeg,image/png,image/webp" multiple><div class="pre" id="pt"></div>
+        <div class="sug" style="background:#f4f3f8;border-color:#cfcbe0"><b>Cómo trabajamos:</b> PIKAZO es el primer contacto con el cliente: cotiza, coordina y da la factura. Si un cliente le contacta directo, usted decide si acepta, pero ese trabajo queda fuera del respaldo y de la factura de PIKAZO.</div>
+        <label class="ck"><input type="checkbox" id="compromiso"><span>Me comprometo a un trato profesional y respetuoso con los clientes, con enfoque comercial, y acepto cómo trabaja PIKAZO.</span></label>
         <label class="ck"><input type="checkbox" id="autoriza"><span>Autorizo a PIKAZO a publicar en su página mi nombre, mis servicios, mis redes, mi WhatsApp y las fotos que envío.</span></label>
         <div id="err"></div>
         <button class="btn" type="submit" id="env">Enviar mi ficha</button>
       </form>`;
     const $ = id => document.getElementById(id);
-    ['nombre', 'dedica', 'servicios', 'precios', 'zona', 'redes', 'whatsapp'].forEach(k => { if (pre[k]) $(k).value = pre[k]; }); const preCats = insLista(pre.categoria); $('cats').querySelectorAll('input').forEach(c => { c.checked = preCats.indexOf(c.value) >= 0; });
+    ['nombre', 'dedica', 'servicios', 'zona', 'redes', 'whatsapp'].forEach(k => { if (pre[k]) $(k).value = pre[k]; }); const preCats = insLista(pre.categoria); $('cats').querySelectorAll('input').forEach(c => { c.checked = preCats.indexOf(c.value) >= 0; });
+    const filaPr = (p = {}) => { const d = document.createElement('div'); d.className = 'pr'; d.style.cssText = 'display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;margin-top:8px';
+      d.innerHTML = `<input placeholder="Servicio (ej. anfitriona de evento)" maxlength="60" value="${es(p.s || '')}"><input inputmode="numeric" placeholder="Q" maxlength="6" value="${p.q || ''}"><input placeholder="Por (ej. evento de 4 horas)" maxlength="30" value="${es(p.u || '')}" style="grid-column:1/-1">`; $('prs').appendChild(d); };
+    (Array.isArray(pre.precios) && pre.precios.length ? pre.precios : [{}]).forEach(filaPr); $('mas').onclick = () => filaPr();
     const pintaRef = () => { const cs = [...$('cats').querySelectorAll('input:checked')].map(c => c.value); $('pref').hidden = !cs.length;
       $('pref').innerHTML = 'Precio sugerido de referencia (usted pone el suyo):' + cs.map(c => `<br><b>${es(c)}:</b> ${es(PRECIO_REF[c] || 'Según el servicio')}`).join(''); };
     $('cats').querySelectorAll('input').forEach(c => c.addEventListener('change', pintaRef));
@@ -171,7 +220,7 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
     }
     $('f').onsubmit = async e => {
       e.preventDefault(); $('err').innerHTML = '';
-      const d = { nombre: $('nombre').value.trim(), dedica: $('dedica').value.trim(), servicios: $('servicios').value.trim(), precios: $('precios').value.trim(), zona: $('zona').value.trim(), redes: $('redes').value.trim(), whatsapp: $('whatsapp').value.replace(/\D/g, ''), autoriza: $('autoriza').checked, categoria: [...$('cats').querySelectorAll('input:checked')].map(c => c.value), insignias: [...elegidas], token: tok, usarFotoEnviada: usarProp() };
+      const d = { nombre: $('nombre').value.trim(), dedica: $('dedica').value.trim(), servicios: $('servicios').value.trim(), precios: [...document.querySelectorAll('#prs .pr')].map(r => { const i = r.querySelectorAll('input'); return { s: i[0].value.trim(), q: Number(i[1].value.replace(/[^\d]/g, '')), u: i[2].value.trim() }; }).filter(x => x.s && x.q > 0), compromiso: $('compromiso').checked, zona: $('zona').value.trim(), redes: $('redes').value.trim(), whatsapp: $('whatsapp').value.replace(/\D/g, ''), autoriza: $('autoriza').checked, categoria: [...$('cats').querySelectorAll('input:checked')].map(c => c.value), insignias: [...elegidas], token: tok, usarFotoEnviada: usarProp() };
       const foto = $('foto').files[0], fotos = [...$('fotos').files].slice(0, 3);
       if (d.nombre.length < 2) return mal('Falta su nombre artístico.');
       if (d.dedica.length < 3) return mal('Falta a qué se dedica.');
@@ -181,6 +230,8 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
       if (!elegidas.size) return mal('Elija al menos una insignia.');
       if (!foto && !d.usarFotoEnviada) return mal('Falta su foto de perfil.');
       if ([foto].concat(fotos).filter(Boolean).some(f => f.size > 10 * 1024 * 1024)) return mal('Cada foto debe pesar menos de 10 MB.');
+      if (!d.precios.length) return mal('Ponga al menos un servicio con su precio.');
+      if (!d.compromiso) return mal('Falta aceptar el compromiso de trato profesional.');
       if (!d.autoriza) return mal('Falta marcar la autorización para publicar.');
       const b = $('env'); b.disabled = true;
       try {
@@ -192,7 +243,7 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
       } catch (x) { mal(x.message); b.disabled = false; b.textContent = 'Enviar mi ficha'; }
     };
   }
-  slug ? perfil() : ficha();
+  q.get('solicitud') ? solicitud() : slug ? perfil() : ficha();
 })();
 </script>
 </body>
