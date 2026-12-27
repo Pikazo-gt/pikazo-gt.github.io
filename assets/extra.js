@@ -24,12 +24,12 @@
   function lista() {
     const L = [['Nuevo', 'Vea las redes de su negocio antes de publicar', '#portafolio']];
     (window.PROMOS_VIVAS || []).forEach(x => L.push(['Promo', x.t + ' · ' + x.p + ' · ' + x.v, '#promos']));
-    const g = typeof gal !== 'undefined' ? gal : [];   // trabajos de la galería
+    const g = [...document.querySelectorAll('#gal figure img')].map(i => [i.getAttribute('src'), i.alt]);   // trabajos de la galería
     const ts = TIPS.slice(0, 6), tl = TAL.slice();
     for (let i = 0; i < Math.max(ts.length, tl.length, g.length); i++) {   // intercala para que no se repita el tipo
       if (ts[i]) L.push(['Tip', corto(ts[i].texto, 90), '#comunidad']);
       if (tl[i]) L.push(['Talento', tl[i][0] + ' · ' + tl[i][1], '#talentos']);
-      if (g[i]) L.push(['Trabajo', g[i][1], '#trabajos', 'assets/trabajos/' + g[i][0] + '.jpg']);
+      if (g[i]) L.push(['Trabajo', g[i][1], '#trabajos', g[i][0]]);
     }
     return L;
   }
