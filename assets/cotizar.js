@@ -131,6 +131,8 @@
       <p>${op.enviar ? 'Lo puede seguir en «Mis pedidos». ' : ''}Avísenos por WhatsApp con este número y lo atendemos.</p>
       <a class="ok wa2" href="${waLink(r.id, tipo)}" target="_blank" rel="noopener">Avisar por WhatsApp</a><button class="ok" type="button" data-cz="cerrar" style="background:#f0eef7">Listo</button>`);
     if (b) { b.disabled = false; b.textContent = 'Intentar de nuevo'; }
+    const valida = r && r.error && /nombre|tel[eé]fono|MB|fotos o videos|describir|archivo/i.test(r.error);
+    if (!op.enviar && !valida) r = { error: 'En este momento no pudimos guardar su pedido. Puede enviarlo por WhatsApp y lo atendemos igual.', sinServidor: true };
     alerta((r && r.error) || 'No se pudo enviar.');
     if (r && r.sinServidor && !caja.querySelector('.wa2')) caja.firstElementChild.insertAdjacentHTML('beforeend', `<a class="ok wa2" href="${WA + encodeURIComponent(m)}" target="_blank" rel="noopener">Enviar sin número por WhatsApp</a>`);
   }
