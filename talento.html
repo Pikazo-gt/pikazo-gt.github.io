@@ -21,6 +21,8 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
 .btn.d{background:var(--m);color:#fff}.btn[disabled]{opacity:.6}
 .err{background:#fff0f0;border:1px solid #f1b3b3;color:#8a1c1c;border-radius:12px;padding:10px 14px;margin-top:14px}
 .pf{text-align:center}.pf img.av,.pf .av{width:150px;height:150px;border-radius:50%;object-fit:cover;border:5px solid var(--a);display:grid;place-items:center;margin:0 auto 14px;background:var(--m);color:var(--a);font:800 44px var(--h)}
+.pf .hero{display:block;width:min(320px,80vw);aspect-ratio:4/5;object-fit:cover;border-radius:0 40px 0 40px;border:5px solid var(--a);margin:0 auto 16px}
+.cara{background-size:170% auto;background-position:50% 10%;background-repeat:no-repeat}
 .pf em{display:block;font-style:normal;font-weight:700;margin-top:6px}.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
 .ins{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.ins label{margin:0;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1.5px solid #cfcbe0;border-radius:999px;font-weight:600;font-size:14px;cursor:pointer;background:#fff}
 .ins input{position:absolute;opacity:0;width:1px;height:1px}.ins label:has(input:checked){background:var(--m);border-color:var(--m);color:#fff}
@@ -120,7 +122,7 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
     document.title = 'PIKAZO · ' + t.nombre;
     const L = r.talentos, i = L.indexOf(t), sig = L[(i + 1) % L.length], otros = L.filter(o => o !== t);
     const f = img(t.foto), fotos = (t.fotos || []).map(img).filter(Boolean);
-    app.innerHTML = `<div class="card pf">${f ? `<img class="av" src="${f}" alt="Foto de ${es(t.nombre)}">` : `<div class="av" aria-hidden="true">${es(ini(t.nombre))}</div>`}
+    app.innerHTML = `<div class="card pf">${f ? `<img class="hero" src="${f}" alt="Foto de ${es(t.nombre)}">` : `<div class="av" aria-hidden="true">${es(ini(t.nombre))}</div>`}
       <h1>${es(t.nombre)}</h1><em>${es(t.dedica)}</em>${insLista(t.insignias).length ? `<div class="bd">${insLista(t.insignias).map(x => `<span>${es(x)}</span>`).join('')}</div>` : ''}${insLista(t.categoria).filter(c => c !== 'Otro').length ? `<p class="m" style="margin:8px 0 0">${es(insLista(t.categoria).filter(c => c !== 'Otro').join(' · '))}</p>` : ''}${t.zona ? `<p class="m" style="margin:4px 0 0">${es(t.zona)}</p>` : ''}</div>
       <div class="card"><h2 style="font-size:22px">Servicios</h2><p style="white-space:pre-line">${es(t.servicios)}</p>
       ${(t.precios || []).length ? `<h2 style="font-size:22px;margin-top:18px">Elija lo que necesita</h2><div id="servs">${t.precios.map((p, k) => `<label class="ck" style="justify-content:space-between;border:1px solid #e2e0ea;border-radius:14px;padding:12px;margin:8px 0"><span><input type="checkbox" data-k="${k}" ${enCarrito(t.slug, p.s) ? 'checked' : ''}> <b>${es(p.s)}</b>${p.u ? ' · ' + es(p.u) : ''}</span><span style="white-space:nowrap">desde <b>Q${Number(p.desde).toLocaleString('en-US')}</b></span></label>`).join('')}</div><small>Precio con factura incluida. PIKAZO le confirma el precio final según su evento.</small>` : '<p class="m">Pregúntenos por sus servicios y precios.</p>'}
@@ -129,7 +131,7 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
       <button class="btn d" type="button" id="comp">Compartir este perfil</button></div>
       ${otros.length ? `<div class="card"><h2 style="font-size:22px">Conozca a más talentos</h2>
         <a class="btn" href="talento.html?t=${encodeURIComponent(sig.slug)}">Siguiente: ${es(sig.nombre)} →</a>
-        <div class="sig">${otros.map(o => `<a href="talento.html?t=${encodeURIComponent(o.slug)}">${img(o.foto) ? `<img src="${img(o.foto)}" alt="">` : `<b>${es(ini(o.nombre))}</b>`}<span>${es(o.nombre)}<br><small class="m">${es(o.dedica)}</small></span></a>`).join('')}</div></div>` : ''}`;
+        <div class="sig">${otros.map(o => `<a href="talento.html?t=${encodeURIComponent(o.slug)}">${img(o.foto) ? `<b class="cara" style="background-image:url('${img(o.foto)}')" aria-hidden="true"></b>` : `<b>${es(ini(o.nombre))}</b>`}<span>${es(o.nombre)}<br><small class="m">${es(o.dedica)}</small></span></a>`).join('')}</div></div>` : ''}`;
     document.querySelectorAll('#servs input').forEach(c => c.onchange = () => { const p = t.precios[+c.dataset.k]; c.checked ? agregar({ slug: t.slug, nombre: t.nombre, s: p.s, u: p.u, desde: p.desde }) : quitar(t.slug, p.s); barra(); });
     barra();
     document.getElementById('comp').onclick = async () => {
