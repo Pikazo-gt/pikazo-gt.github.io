@@ -6,9 +6,9 @@
 
   /* ---- Talentos: personas con las que trabajamos (con su permiso) ---- */
   const TAL = [
-    ['Edgar Salguero', 'Influencer y conductor', 'Crea contenido para redes sociales y conduce eventos.', '54764725'],
-    ['Lupita García', "Locutora · Lupita's Voice", 'Voz de radio y perifoneo para promocionar negocios.', '30034878'],
-    ['Antonio Madrid', 'Fotógrafo', 'Fotografía; estudia Ciencias de la Comunicación en Chiquimula.', '48470648'],
+    ['Edgar Salguero', 'Influencer y conductor', 'Crea contenido para redes sociales y conduce eventos.', ''],
+    ['Lupita García', "Locutora · Lupita's Voice", 'Voz de radio y perifoneo para promocionar negocios.', ''],
+    ['Antonio Madrid', 'Fotógrafo', 'Fotografía; estudia Ciencias de la Comunicación en Chiquimula.', ''],
     ['Gandhari Pérez', 'Coordinadora de eventos', 'Usted le cuenta la idea; ella arma el equipo, le dice cuánto sale y se encarga de todo.', ''],
     ['Licda. Delmi Mata', 'Comunicóloga', 'Licenciada en Ciencias de la Comunicación.', ''],
     ['Emerson Leonel', 'Comunicador', 'Cierra la carrera de Ciencias de la Comunicación.', '']
@@ -16,7 +16,7 @@
   const ini = n => n.replace(/^Licda\.\s*/, '').split(' ').slice(0, 2).map(w => w[0]).join('');
   const t = $('tal');
   const tarjeta = p => `<article class="ta"><div class="av" aria-hidden="true">${es(ini(p[0]))}</div><div><h3>${es(p[0])}</h3><em>${es(p[1])}</em><p>${es(p[2])}</p>
-    <a href="${WA}${p[3] ? '502' + p[3] : MIO}?text=${encodeURIComponent(p[3] ? 'Hola ' + p[0].replace(/^Licda\.\s*/, '').split(' ')[0] + ', lo encontré en la página de PIKAZO.' : 'Hola Pikazo, quiero contactar a ' + p[0] + '.')}" target="_blank" rel="noopener">${p[3] ? 'Escribirle por WhatsApp' : 'Contactar por PIKAZO'}</a></div></article>`;
+    <a href="${WA}${MIO}?text=${encodeURIComponent('Hola PIKAZO, me interesa contratar a ' + p[0] + '.')}" target="_blank" rel="noopener">Consultar con PIKAZO</a></div></article>`;
   const fotoOk = u => /^https:\/\/lh3\.googleusercontent\.com\/d\/[-\w]+=s\d+$/.test(u || '') ? u : '';
   const tarjetaSrv = x => `<article class="ta">${fotoOk(x.foto) ? `<img class="av" src="${fotoOk(x.foto)}" alt="" loading="lazy" style="object-fit:cover">` : `<div class="av" aria-hidden="true">${es(ini(x.nombre))}</div>`}<div><h3>${es(x.nombre)}</h3><em>${es(x.dedica)}</em><p>${es(String(x.servicios).slice(0, 140))}</p>
     <a href="talento.html?t=${encodeURIComponent(x.slug)}">Ver su perfil</a></div></article>`;
