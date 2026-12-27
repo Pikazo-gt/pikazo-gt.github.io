@@ -447,9 +447,15 @@ const pm=[
  {t:"Temporada escolar",v:"Hasta el 20 de enero",fin:"2027-01-20",d:"Para librerías, academias, uniformes, transporte escolar y tutorías: 6 artes, 2 reels y 6 historias de cuenta regresiva.",p:"Q650",m:"Hola Pikazo, quiero el pack de Temporada escolar"},
  {t:"Día del Cariño",v:"Pedidos hasta el 6 de febrero",fin:"2027-02-06",d:"Para restaurantes, floristerías, regalos, salones y boutiques: 5 artes, 2 reels y 5 historias, una con cupón o promo. Apartado antes del 31 de enero, incluye 1 historia animada extra.",p:"Q550",m:"Hola Pikazo, quiero el pack del Día del Cariño"}];
 const n=new Date(),hoy=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;
-const vig=pm.filter(x=>hoy<=x.fin);
-$("pm").innerHTML=vig.map(x=>`<div class="promo"><em>${x.v}</em><h3>${x.t}</h3><div class="pr">${x.p} <small>paquete</small></div><p>${x.d}</p><a href="${link(x.m)}">Apartar por WhatsApp</a></div>`).join("");
-if(!vig.length)$("pm").outerHTML='<p class="none">Pronto vienen nuevas promociones. Mientras tanto, están los planes mensuales.</p>';
+const es=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pintaPromos=l=>{const vig=l.filter(x=>!x.fin||hoy<=x.fin),el=$("pm")||$("pm-no");if(!el)return;
+ if(!vig.length){el.outerHTML='<p class="none" id="pm-no">Pronto vienen nuevas promociones. Mientras tanto, están los planes mensuales.</p>';return}
+ const h=vig.map(x=>`<div class="promo"><em>${es(x.v)}</em><h3>${es(x.t)}</h3><div class="pr">${es(x.p)} <small>paquete</small></div><p>${es(x.d)}</p><a href="${link(x.m||"Hola Pikazo, quiero la promo "+x.t)}">Apartar por WhatsApp</a></div>`).join("");
+ if(el.id=="pm")el.innerHTML=h;else el.outerHTML=`<div class="pm" id="pm">${h}</div>`};
+pintaPromos(pm);
+// Las promos se cambian desde el panel de PIKAZO; si el servidor no responde, quedan las de arriba
+fetch("https://script.google.com/macros/s/AKfycbxRbX_eMu5S241BdiOD4k9HlVqqBaDCQBVLGHXOPRc0sL6x9niw_iaX-6uXo92x7Pe6/exec",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({accion:"promos",d:{}})})
+ .then(r=>r.json()).then(r=>{if(r&&Array.isArray(r.promos))pintaPromos(r.promos)}).catch(()=>{});
 
 const gal=[["PE3","Fotografía de producto"],["E11","Historia para manejo de redes"],["PE4","Antes y después de una foto de producto"],["PF3","Publicación para reels"],["PE7","Diseño de marca"],["F07","Historia de contenido del mes"],["PF6","Antes y después de una foto de producto"],["PF5","Publicación para salones y barberías"]];
 $("gal").innerHTML=gal.map(g=>`<figure><img src="assets/trabajos/${g[0]}.jpg" alt="${g[1]}" loading="lazy" width="640" height="800"><figcaption>${g[1]}</figcaption></figure>`).join("");
