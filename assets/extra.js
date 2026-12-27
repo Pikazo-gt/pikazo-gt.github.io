@@ -8,7 +8,7 @@
   const TAL = [
     ['Edgar Salguero', 'Influencer y conductor', 'Crea contenido para redes sociales y conduce eventos.', '54764725', 'Conductores'],
     ['Lupita García', "Locutora · Lupita's Voice", 'Voz de radio y perifoneo para promocionar negocios.', '30034878', 'Locución'],
-    ['Antonio Madrid', 'Fotógrafo', 'Fotografía; estudia Ciencias de la Comunicación en Chiquimula.', '48470648', 'Fotografía y video'],
+    ['Antonio Madrid', 'Videógrafo', 'Videografía; estudia Ciencias de la Comunicación en Chiquimula.', '48470648', 'Fotografía y video'],
     ['Gandhari Pérez', 'Coordinadora de eventos', 'Usted le cuenta la idea; ella arma el equipo, le dice cuánto sale y se encarga de todo.', '', 'Eventos'],
     ['Licda. Delmi Mata', 'Comunicóloga', 'Licenciada en Ciencias de la Comunicación.', '', 'Comunicación'],
     ['Emerson Leonel', 'Comunicador', 'Cierra la carrera de Ciencias de la Comunicación.', '', 'Comunicación']

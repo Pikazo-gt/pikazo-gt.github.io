@@ -27,6 +27,16 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
 .sug{background:#fffbe0;border:1px dashed #e6c200;border-radius:14px;padding:10px 14px;margin-top:10px;font-size:14px}.sug button{font:600 14px Inter,sans-serif;border:0;background:var(--a);color:var(--m);border-radius:999px;padding:6px 12px;margin:6px 6px 0 0;cursor:pointer}
 .bd{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}.bd span{background:var(--a);color:var(--m);font-weight:700;font-size:13px;padding:4px 12px;border-radius:999px}
 .op{display:flex;gap:14px;align-items:center;margin-top:8px}.op img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:4px solid var(--a)}
+.bv{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 38%,#2e2270,#201452 70%);color:#fff;text-align:center;overflow:hidden}
+.bv .in{max-width:520px;position:relative}.bv h2{font-size:clamp(30px,8vw,48px);color:var(--a);margin-top:18px}.bv p{font-size:18px;line-height:1.5;margin:14px 0 0;opacity:0;animation:sube .8s ease forwards}
+.bv .lg{width:96px;height:96px;margin:0 auto;border-radius:24px;background:var(--a);display:grid;place-items:center;animation:pop 1s cubic-bezier(.2,1.6,.4,1) both}.bv .lg span{width:44px;height:44px;border-radius:50%;background:var(--m)}
+.bv h2{opacity:0;animation:sube .8s .5s ease forwards}.bv .btn{max-width:280px;opacity:0;animation:sube .8s 2.6s ease forwards}
+.bv i{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--a);opacity:0;animation:chispa 3s ease-out infinite}
+@keyframes pop{from{transform:scale(0) rotate(-90deg)}to{transform:none}}@keyframes sube{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes chispa{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.2)}}
+@media(prefers-reduced-motion:reduce){.bv *{animation:none!important;opacity:1!important}}
+.sig{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px}.sig a{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #e2e0ea;border-radius:16px;padding:10px;color:var(--m);text-decoration:none;font-weight:700;font-size:14px}
+.sig img,.sig b{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:var(--m);color:var(--a);display:grid;place-items:center;font-size:14px}
 .pre{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.pre img{width:64px;height:64px;object-fit:cover;border-radius:10px}
 </style>
 </head>
@@ -46,6 +56,12 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
     'Modelaje': ['Anfitrión', 'Actuación', 'Pasarela'], 'Actuación': ['Locución', 'Modelaje', 'Animación'], 'Canto': ['Animación', 'Locución', 'Música en vivo'], 'Baile': ['Animación', 'Coreografía', 'Modelaje'],
     'Maquillaje': ['Peinado', 'Fotografía', 'Modelaje'], 'Decoración': ['Coordinación de eventos', 'Manualidades', 'Fotografía'] };
   const BASE = Object.keys(INS);
+  /* precio de referencia por sección (sugerencia de PIKAZO para Chiquimula; cada talento pone el suyo) */
+  const PRECIO_REF = { 'Anfitriones': 'Q300 a Q600 por evento de 3 a 4 horas', 'Conductores': 'Q500 a Q1,200 por evento', 'Locución': 'Q150 a Q400 por spot grabado; perifoneo Q150 a Q300 por hora',
+    'Fotografía y video': 'Fotos de evento Q800 a Q2,000; video Q1,200 a Q3,000', 'Eventos': 'Desde Q1,000, o 10 a 15 % del presupuesto del evento', 'Comunicación': 'Q400 a Q1,500 por proyecto',
+    'Creadores de contenido': 'Q300 a Q800 por video o publicación', 'Otro': 'Según el servicio' };
+  /* bienvenida: A = «Hemos visto su talento», B = «Le hemos estado observando» (PIKAZO elige) */
+  const BIENVENIDA = 'A';
   const insLista = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
   const es = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const img = u => /^https:\/\/lh3\.googleusercontent\.com\/d\/[-\w]+=s\d+$/.test(u || '') ? u : '';
@@ -61,23 +77,43 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
     const r = await llamar('talentos'), t = r && r.talentos ? r.talentos.find(x => x.slug === slug) : null;
     if (!t) { app.innerHTML = '<div class="card"><h1>Perfil no disponible</h1><p class="m">Este talento todavía no está publicado o el enlace cambió.</p><a class="btn d" href="./#talentos">Ver los talentos</a></div>'; return; }
     document.title = 'PIKAZO · ' + t.nombre;
+    const L = r.talentos, i = L.indexOf(t), sig = L[(i + 1) % L.length], otros = L.filter(o => o !== t);
     const f = img(t.foto), fotos = (t.fotos || []).map(img).filter(Boolean);
     app.innerHTML = `<div class="card pf">${f ? `<img class="av" src="${f}" alt="Foto de ${es(t.nombre)}">` : `<div class="av" aria-hidden="true">${es(ini(t.nombre))}</div>`}
       <h1>${es(t.nombre)}</h1><em>${es(t.dedica)}</em>${insLista(t.insignias).length ? `<div class="bd">${insLista(t.insignias).map(x => `<span>${es(x)}</span>`).join('')}</div>` : ''}${insLista(t.categoria).filter(c => c !== 'Otro').length ? `<p class="m" style="margin:8px 0 0">${es(insLista(t.categoria).filter(c => c !== 'Otro').join(' · '))}</p>` : ''}${t.zona ? `<p class="m" style="margin:4px 0 0">${es(t.zona)}</p>` : ''}</div>
       <div class="card"><h2 style="font-size:22px">Servicios</h2><p style="white-space:pre-line">${es(t.servicios)}</p>
+      ${t.precios ? `<h2 style="font-size:22px;margin-top:18px">Precios</h2><p style="white-space:pre-line">${es(t.precios)}</p>` : ''}
       ${t.redes ? `<p class="m"><b>Redes:</b> ${t.redes.split(/[\s,]+/).filter(Boolean).map(enlace).join(' · ')}</p>` : ''}
       ${fotos.length ? `<div class="gal">${fotos.map(u => `<img src="${u}" alt="Trabajo de ${es(t.nombre)}" loading="lazy">`).join('')}</div>` : ''}
       ${t.whatsapp ? `<a class="btn" href="https://wa.me/502${es(t.whatsapp)}?text=${encodeURIComponent('Hola ' + t.nombre.split(' ')[0] + ', lo encontré en la página de PIKAZO.')}" target="_blank" rel="noopener">Escribir por WhatsApp</a>` : ''}
-      <button class="btn d" type="button" id="comp">Compartir este perfil</button></div>`;
+      <button class="btn d" type="button" id="comp">Compartir este perfil</button></div>
+      ${otros.length ? `<div class="card"><h2 style="font-size:22px">Conozca a más talentos</h2>
+        <a class="btn" href="talento.html?t=${encodeURIComponent(sig.slug)}">Siguiente: ${es(sig.nombre)} →</a>
+        <div class="sig">${otros.map(o => `<a href="talento.html?t=${encodeURIComponent(o.slug)}">${img(o.foto) ? `<img src="${img(o.foto)}" alt="">` : `<b>${es(ini(o.nombre))}</b>`}<span>${es(o.nombre)}<br><small class="m">${es(o.dedica)}</small></span></a>`).join('')}</div></div>` : ''}`;
     document.getElementById('comp').onclick = async () => {
       const u = location.href;
       try { if (navigator.share) await navigator.share({ title: t.nombre + ' · PIKAZO', url: u }); else { await navigator.clipboard.writeText(u); document.getElementById('comp').textContent = 'Enlace copiado'; } } catch (e) { /* canceló */ }
     };
   }
 
+  function bienvenida(nombre) {
+    return new Promise(listo => {
+      const v = document.createElement('div'); v.className = 'bv'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Bienvenida');
+      const frase = (window.BV_DEMO || BIENVENIDA) === 'B' ? 'Le hemos estado observando.' : 'Hemos visto su talento.';
+      v.innerHTML = Array.from({ length: 14 }, (_, i) => `<i style="left:50%;top:38%;--x:${Math.round(Math.cos(i / 14 * 6.28) * 220)}px;--y:${Math.round(Math.sin(i / 14 * 6.28) * 220)}px;animation-delay:${(i % 7) * .35}s"></i>`).join('')
+        + `<div class="in"><div class="lg" aria-hidden="true"><span></span></div><h2>Bienvenido al mundo PIKAZO${nombre ? ', ' + es(nombre.split(' ')[0]) : ''}</h2>
+        <p style="animation-delay:1s"><b>${frase}</b> Ahora queremos que sea parte de este proyecto.</p>
+        <p style="animation-delay:1.6s">No buscamos quitarle su tiempo ni su dinero. Queremos que, en sus tiempos libres, gane más con lo que sabe hacer.</p>
+        <p style="animation-delay:2.1s">Así los clientes de PIKAZO van a saber que usted existe, para todo lo que nosotros no hacemos y usted sí.</p>
+        <button class="btn" type="button">Entrar</button></div>`;
+      document.body.appendChild(v); const b = v.querySelector('button'); b.focus();
+      b.onclick = () => { v.remove(); listo(); };
+    });
+  }
   async function ficha() {
     let pre = {};
     if (tok) { const r = await llamar('talento_ficha', { token: tok }); if (!r || r.error) { app.innerHTML = `<div class="card"><h1>Enlace no disponible</h1><p class="m">${es((r && r.error) || 'Intente de nuevo.')}</p></div>`; return; } pre = r; }
+    await bienvenida(pre.nombre);
     const fotoProp = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(pre.foto || '') ? pre.foto : '';
     app.innerHTML = `<h1>${pre.nombre ? 'Hola, ' + es(pre.nombre.split(' ')[0]) : 'Su perfil de talento'}</h1>
       <p class="m">Llene esta ficha para aparecer en la sección Talentos de la página de PIKAZO. Antes de publicarla, PIKAZO la revisa y le avisa.</p>
@@ -87,6 +123,7 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
         <label>¿En qué secciones quiere aparecer?</label><small>Puede marcar varias, por ejemplo Eventos y Anfitriones.</small><div class="ins" id="cats">${CATS.map(c => `<label><input type="checkbox" value="${c}">${c}</label>`).join('')}</div>
         <label>Sus insignias: lo que sabe hacer</label><small>Elija las que lo representan. Salen debajo de su título.</small><div class="ins" id="ins"></div><div id="sug"></div>
         <label for="servicios">¿Qué servicios ofrece?</label><textarea id="servicios" maxlength="600" placeholder="Cuéntenos qué hace, para quién y cómo trabaja."></textarea>
+        <label for="precios">Sus precios</label><textarea id="precios" maxlength="600" placeholder="Ejemplo: evento de 3 horas Q500; sesión de fotos Q350"></textarea><div class="sug" id="pref" hidden></div>
         <label for="zona">¿En qué zona trabaja?</label><input id="zona" maxlength="80" placeholder="Ejemplo: Chiquimula y alrededores">
         <label for="redes">Sus redes sociales</label><input id="redes" maxlength="300" placeholder="Enlaces a Facebook, Instagram o TikTok"><small>Pegue los enlaces separados por espacios.</small>
         <label for="whatsapp">Su número de WhatsApp</label><input id="whatsapp" inputmode="numeric" maxlength="9" autocomplete="tel" placeholder="8 dígitos"><small>Los clientes le escribirán a este número.</small>
@@ -98,7 +135,10 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
         <button class="btn" type="submit" id="env">Enviar mi ficha</button>
       </form>`;
     const $ = id => document.getElementById(id);
-    ['nombre', 'dedica', 'servicios', 'zona', 'redes', 'whatsapp'].forEach(k => { if (pre[k]) $(k).value = pre[k]; }); const preCats = insLista(pre.categoria); $('cats').querySelectorAll('input').forEach(c => { c.checked = preCats.indexOf(c.value) >= 0; });
+    ['nombre', 'dedica', 'servicios', 'precios', 'zona', 'redes', 'whatsapp'].forEach(k => { if (pre[k]) $(k).value = pre[k]; }); const preCats = insLista(pre.categoria); $('cats').querySelectorAll('input').forEach(c => { c.checked = preCats.indexOf(c.value) >= 0; });
+    const pintaRef = () => { const cs = [...$('cats').querySelectorAll('input:checked')].map(c => c.value); $('pref').hidden = !cs.length;
+      $('pref').innerHTML = 'Precio sugerido de referencia (usted pone el suyo):' + cs.map(c => `<br><b>${es(c)}:</b> ${es(PRECIO_REF[c] || 'Según el servicio')}`).join(''); };
+    $('cats').querySelectorAll('input').forEach(c => c.addEventListener('change', pintaRef));
     const elegidas = new Set(insLista(pre.insignias)), extra = new Set([...elegidas].filter(x => BASE.indexOf(x) < 0));
     const pintaIns = () => {
       const lista = BASE.concat([...extra]);
@@ -112,7 +152,7 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
       $('sug').innerHTML = dos.length ? `<div class="sug">¿Había pensado en esto? Si también se le hace fácil, agréguelo:<br>${dos.map(y => `<button type="button" data-y="${es(y)}">+ ${es(y)}</button>`).join('')}</div>` : '';
       $('sug').querySelectorAll('button').forEach(b => b.onclick = () => { const y = b.dataset.y; elegidas.add(y); if (BASE.indexOf(y) < 0) extra.add(y); pintaIns(); });
     };
-    pintaIns();
+    pintaIns(); pintaRef();
     const usarProp = () => !!fotoProp && (document.querySelector('input[name=fo]:checked') || {}).value === 'usar';
     if (fotoProp) document.querySelectorAll('input[name=fo]').forEach(r => r.onchange = () => { $('fnueva').hidden = usarProp(); });
     const vista = (inp, box) => inp.onchange = () => { box.innerHTML = [...inp.files].slice(0, 3).map(f => `<img src="${URL.createObjectURL(f)}" alt="">`).join(''); };
@@ -131,7 +171,7 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
     }
     $('f').onsubmit = async e => {
       e.preventDefault(); $('err').innerHTML = '';
-      const d = { nombre: $('nombre').value.trim(), dedica: $('dedica').value.trim(), servicios: $('servicios').value.trim(), zona: $('zona').value.trim(), redes: $('redes').value.trim(), whatsapp: $('whatsapp').value.replace(/\D/g, ''), autoriza: $('autoriza').checked, categoria: [...$('cats').querySelectorAll('input:checked')].map(c => c.value), insignias: [...elegidas], token: tok, usarFotoEnviada: usarProp() };
+      const d = { nombre: $('nombre').value.trim(), dedica: $('dedica').value.trim(), servicios: $('servicios').value.trim(), precios: $('precios').value.trim(), zona: $('zona').value.trim(), redes: $('redes').value.trim(), whatsapp: $('whatsapp').value.replace(/\D/g, ''), autoriza: $('autoriza').checked, categoria: [...$('cats').querySelectorAll('input:checked')].map(c => c.value), insignias: [...elegidas], token: tok, usarFotoEnviada: usarProp() };
       const foto = $('foto').files[0], fotos = [...$('fotos').files].slice(0, 3);
       if (d.nombre.length < 2) return mal('Falta su nombre artístico.');
       if (d.dedica.length < 3) return mal('Falta a qué se dedica.');
