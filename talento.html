@@ -73,7 +73,7 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
 @keyframes pulso{0%{box-shadow:0 0 0 0 rgba(255,211,2,.55)}70%,100%{box-shadow:0 0 0 18px rgba(255,211,2,0)}}
 @keyframes pop{from{transform:scale(0) rotate(-90deg)}to{transform:none}}@keyframes sube{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .card.anima>*{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease}.card.anima>.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.wr *{animation:none!important;transition:none!important}.wr .w,.wr .sub,.wr .num,.wr .chips span,.wr .tj{opacity:1;transform:none}.wr .ico path{stroke-dashoffset:0}.card.anima>*{opacity:1;transform:none;transition:none}}
+@media(prefers-reduced-motion:reduce){.wr .bl,.wr .bl i,.wr .sb,.wr .ico{animation-duration:30s!important}}
 .wr .bl{opacity:0}.wr.hist .bl{opacity:.9}.wr .barras,.wr .top,.wr .toca{opacity:0;transition:opacity .6s}.wr.hist .barras,.wr.hist .top,.wr.hist .toca{opacity:1}.wr .top .salta{pointer-events:auto}.wr:not(.hist) .top{opacity:1}.wr:not(.hist) .barras{opacity:0}
 .wr .sobre{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:26px;z-index:5;cursor:pointer;transition:opacity .8s ease,transform .8s ease}
 .wr .sobre p{margin:0;font:600 16px Inter,sans-serif;opacity:.85;animation:late 1.6s ease-in-out infinite}.wr .sobre.abre p{opacity:0;animation:none;transition:opacity .3s}
@@ -252,7 +252,7 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
         <img class="lgo" src="${LOGO_INTRO}" alt="PIKAZO"><div class="esc" aria-live="polite"></div><button class="btn ir" type="button">Empezar</button><p class="toca" hidden>Toque para continuar</p>`;
       document.body.appendChild(v);
       const $v = c => v.querySelector(c), cv = $v('canvas'), cx = cv.getContext && cv.getContext('2d'), img = $v('.lgo'), esc = $v('.esc'), ir = $v('.ir'), toca = $v('.toca'), sobre = $v('.sobre'), barras = [...v.querySelectorAll('.barras i')], bls = [...v.querySelectorAll('.bl')];
-      const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const suave = matchMedia('(prefers-reduced-motion: reduce)').matches;   // con animaciones apagadas en el equipo no se salta nada: solo hay menos partículas
       let W = 0, H = 0, dpr = 1, P = [], t0 = 0, raf = 0, fase = 'sobre', idx = -1, timers = [], listoTocar = 0;
       const medir = () => { dpr = Math.min(2, window.devicePixelRatio || 1); W = v.clientWidth; H = v.clientHeight; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; if (cx) cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
       medir(); addEventListener('resize', medir);
@@ -270,7 +270,6 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
       const saltar = () => { timers.forEach(clearTimeout); cancelAnimationFrame(raf); if (cx) cx.clearRect(0, 0, W, H); sobre.remove(); v.classList.remove('logo-ve'); v.classList.add('logo-fuera'); fase = 'historia'; v.classList.add('hist'); pon(ESC.length - 1); };
       $v('.salta').onclick = saltar;
       ir.onclick = () => { timers.forEach(clearTimeout); cancelAnimationFrame(raf); removeEventListener('resize', medir); v.remove(); listo(); };
-      if (quieto || !cx) { sobre.onclick = saltar; sobre.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') saltar(); }; if (quieto) saltar(); return; }
       const ease = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
       const arma = () => {   // las piezas del logo: puntos tomados del dibujo del logo
         const lw = Math.min(W * .62, 300), lh = lw * 673 / 706, bx = (W - lw) / 2, by = H * .38 - lh / 2, s = 2, oc = document.createElement('canvas'); oc.width = Math.round(lw / s); oc.height = Math.round(lh / s);
@@ -278,7 +277,7 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
         const pts = []; if (d) for (let y = 0; y < oc.height; y++) for (let x = 0; x < oc.width; x++) { const k = (y * oc.width + x) * 4; if (d[k + 3] > 140 && (d[k] > 120 || d[k + 1] > 120)) pts.push([x * s + bx, y * s + by, d[k] > 200 && d[k + 1] > 200 && d[k + 2] > 200 ? '#ffffff' : '#FFD302']); }
         for (let i = pts.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [pts[i], pts[j]] = [pts[j], pts[i]]; }
         const R = Math.hypot(W, H) * .65;
-        P = pts.slice(0, Math.min(pts.length, W < 600 ? 1300 : 2200)).map(p => { const a = Math.random() * 6.283, r = R * (.7 + Math.random() * .5), b = Math.random() * 6.283;
+        P = pts.slice(0, Math.min(pts.length, (W < 600 ? 1300 : 2200) * (suave ? .5 : 1))).map(p => { const a = Math.random() * 6.283, r = R * (.7 + Math.random() * .5), b = Math.random() * 6.283;
           return { x0: W / 2 + Math.cos(a) * r, y0: H * .38 + Math.sin(a) * r, x: p[0], y: p[1], c: p[2], dl: (p[1] - by) / lh * 900 + Math.random() * 500, gi: (Math.random() - .5) * 2.4, z: .7 + Math.random() * 1.3, vx: Math.cos(b) * (2 + Math.random() * 7), vy: Math.sin(b) * (2 + Math.random() * 7) - 1.5 }; });
       };
       function cuadro(now) {   // 0–3 s: las piezas llegan y forman el logo; 3.2 s: aparece nítido; 4.6 s: se deshace en partículas que salen de la pantalla
@@ -295,7 +294,7 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
         if (t < 6000) raf = requestAnimationFrame(cuadro); else cx.clearRect(0, 0, W, H);
       }
       const abrir = () => { if (fase !== 'sobre') return; fase = 'abriendo'; sobre.classList.add('abre');
-        timers.push(setTimeout(() => { sobre.classList.add('fuera'); arma(); t0 = performance.now(); fase = 'logo'; raf = requestAnimationFrame(cuadro); }, 1300));
+        timers.push(setTimeout(() => { sobre.classList.add('fuera'); fase = 'logo'; if (cx) { arma(); t0 = performance.now(); raf = requestAnimationFrame(cuadro); } }, 1300));
         timers.push(setTimeout(() => sobre.remove(), 2200));
         timers.push(setTimeout(() => v.classList.add('logo-ve'), 1300 + 3100));
         timers.push(setTimeout(() => { v.classList.remove('logo-ve'); v.classList.add('logo-fuera'); }, 1300 + 4600));
@@ -305,7 +304,7 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
   }
   function entra(card) {   // cada parte de la ficha entra suave cuando aparece en pantalla
     if (!card) return; card.classList.add('anima'); const hijos = [...card.children];
-    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) { hijos.forEach(h => h.classList.add('in')); return; }
+    if (!('IntersectionObserver' in window)) { hijos.forEach(h => h.classList.add('in')); return; }
     let n = 0; const io = new IntersectionObserver(es_ => es_.forEach(e => { if (e.isIntersecting) { const h = e.target; setTimeout(() => h.classList.add('in'), (n++ % 6) * 70); io.unobserve(h); } }), { rootMargin: '0px 0px -8% 0px' });
     hijos.forEach(h => io.observe(h)); setTimeout(() => hijos.forEach(h => h.classList.add('in')), 9000);
   }
