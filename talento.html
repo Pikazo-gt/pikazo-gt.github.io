@@ -77,6 +77,13 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
 .wr .luz{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
 .wr .luz:before{content:'';position:absolute;left:50%;top:38%;width:24vmax;height:24vmax;margin:-12vmax 0 0 -12vmax;border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,240,170,.9) 18%,rgba(255,211,2,.35) 40%,transparent 70%);opacity:0;transform:scale(.1)}
 .wr .luz i{position:absolute;left:-10%;right:-10%;top:38%;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95) 45%,#fff 50%,rgba(255,255,255,.95) 55%,transparent);opacity:0;transform:scaleX(0);box-shadow:0 0 18px 4px rgba(255,211,2,.6)}
+.wr .lv{position:absolute;inset:0;z-index:2;display:grid;place-items:center;pointer-events:none;transition:opacity .8s ease,transform .9s cubic-bezier(.6,0,.2,1)}
+.wr .lvb{position:absolute;inset:0;background:#fff;opacity:0}
+.wr .lv svg{position:relative;width:min(84vw,440px);height:auto;margin-top:-8vh;overflow:visible}
+.wr .lv .ojo,.wr .lv .sonrisa,.wr .lv .bola,.wr .lv .iso{transform-box:fill-box;transform-origin:center}.wr .lv .cam{transform-box:view-box;transform-origin:0 0}
+.wr .lv .pluma{opacity:0;filter:drop-shadow(0 0 6px rgba(255,211,2,.8))}
+.wr.logo-ve .toca{opacity:1;color:#201452}.wr.logo-sale .lv{opacity:0;transform:translateY(-12%) scale(.96)}
+.wr .sobre.fuera{opacity:0;transform:scale(.85);pointer-events:none;transition:opacity .6s ease,transform .6s ease}
 .wr.destello .lgo{opacity:1}.wr.destello .luz:before{animation:fogon2 1.3s ease-out forwards}.wr.destello .luz i{animation:raya 1.1s .05s ease-out forwards}
 .wr.destello .lgo{animation:revela 1.4s .1s cubic-bezier(.3,.7,.2,1) both}
 @keyframes fogon2{0%{opacity:0;transform:scale(.1)}15%{opacity:1}100%{opacity:0;transform:scale(5)}}
@@ -263,12 +270,12 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
           <div class="dec"><button class="btn" type="button" data-armar>Armar mi perfil</button><a class="btn otro" data-q="charla" target="_blank" rel="noopener" href="${wa(quien + 'Me interesa ser parte de PIKAZO Talentos. Quisiera agendar una charla informativa.')}">Agendar una charla informativa</a></div><p class="nota"></p>`]];
       const DEC = 4, PERFIL = 5;
       const v = document.createElement('div'); v.className = 'wr'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Invitación de PIKAZO');
-      v.innerHTML = `<div class="bl b1"><i></i></div><div class="bl b2"><i></i></div><div class="bl b3"><i></i></div><div class="velo" aria-hidden="true"></div><div class="luz" aria-hidden="true"><i></i></div>
+      v.innerHTML = `<div class="bl b1"><i></i></div><div class="bl b2"><i></i></div><div class="bl b3"><i></i></div>
         <div class="barras" aria-hidden="true">${ESC.map(() => '<i><b></b></i>').join('')}</div><div class="top"><span></span><button class="salta" type="button">Saltar</button></div>
         <div class="sobre" role="button" tabindex="0" aria-label="Abrir la invitación"><div class="sb"><div class="fondo"></div><div class="carta"><img src="${LOGO_COLOR}" alt=""></div><div class="fr2"></div><div class="tapa"></div><div class="sello"><span></span></div></div><p>Toque para abrir su invitación</p></div>
-        <img class="lgo" src="${LOGO_INTRO}" alt="PIKAZO"><div class="esc" aria-live="polite"></div><p class="toca" hidden>Toque para continuar</p>`;
+        <div class="esc" aria-live="polite"></div><p class="toca" hidden>Toque para continuar</p>`;
       document.body.appendChild(v);
-      const $v = c => v.querySelector(c), velo = $v('.velo'), img = $v('.lgo'), esc = $v('.esc'), toca = $v('.toca'), sobre = $v('.sobre'), carta = $v('.carta'), barras = [...v.querySelectorAll('.barras i')], bls = [...v.querySelectorAll('.bl')];
+      const $v = c => v.querySelector(c), esc = $v('.esc'), toca = $v('.toca'), sobre = $v('.sobre'), carta = $v('.carta'), barras = [...v.querySelectorAll('.barras i')], bls = [...v.querySelectorAll('.bl')];
       const suave = matchMedia('(prefers-reduced-motion: reduce)').matches;   // con animaciones apagadas en el equipo no se salta nada: solo hay menos piezas
       let W = 0, H = 0, dpr = 1, P = [], t0 = 0, raf = 0, fase = 'sobre', idx = -1, timers = [], listoTocar = 0;
       const T = (f, ms) => timers.push(setTimeout(f, ms));
@@ -290,17 +297,47 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
         esc.classList.add('sale'); T(() => { esc.classList.remove('sale'); esc.innerHTML = `<p class="mid">${w('Gracias por responder.', 100)}</p><p class="sub" style="--s:.8s">${r && r.ok ? 'Si cambia de opinión, escríbanos cuando quiera.' : es((r && r.error) || 'No se pudo enviar su respuesta.')}</p>`; }, 420); };
       const historia = () => { fase = 'historia'; v.classList.add('hist'); pon(0); };
       v.addEventListener('click', ev => { if (ev.target.closest('button,a')) return;
-        if (fase === 'logo-listo') { fase = 'saliendo'; toca.hidden = true; v.classList.add('logo-sale'); T(historia, 900); return; }
+        if (fase === 'logo-listo') { fase = 'saliendo'; toca.hidden = true; v.classList.add('logo-sale'); T(() => { const lv = $v('.lv'); if (lv) lv.remove(); historia(); }, 900); return; }
         if (fase === 'historia') sigue(ev.clientX < W * .3 ? -1 : 1); });
       v.addEventListener('keydown', ev => { if (fase === 'historia' && (ev.key === 'ArrowRight' || ev.key === ' ') && !ev.target.closest('button,a')) { ev.preventDefault(); sigue(1); } if (fase === 'historia' && ev.key === 'ArrowLeft') sigue(-1); });
-      $v('.salta').onclick = () => { cerrar(); sobre.remove(); velo.remove(); v.classList.add('logo-sale'); fase = 'historia'; v.classList.add('hist'); pon(DEC); };
+      $v('.salta').onclick = () => { cerrar(); sobre.remove(); const lv = $v('.lv'); if (lv) lv.remove(); v.classList.add('logo-sale'); fase = 'historia'; v.classList.add('hist'); pon(DEC); };
       const ease = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+      const animaLogo = async listoLogo => {   // como el video de PIKAZO: aparecen los ojos y parpadean, sale la sonrisa y la bolita, el fondo pasa a blanco, se arma el isotipo y un trazo escribe PIKAZO
+        let sv; try { sv = new DOMParser().parseFromString(await (await fetch(LOGO_COLOR)).text(), 'image/svg+xml'); } catch (e) { sv = null; }
+        const pth = q => sv && sv.querySelector(q) ? sv.querySelector(q).getAttribute('d') : '';
+        const ISO = pth('svg > path[fill="#201452"]'), BODY = pth('path[fill="#FFD302"]'), SMILE = pth('path[fill="#FFFFFF"]'), TXT = pth('svg > path[fill="#201452"][fill-rule="evenodd"]'), PUB = sv ? [...sv.querySelectorAll('g[fill="#201452"] path')].map(p => `<path d="${p.getAttribute('d')}"/>`).join('') : '';
+        if (!ISO || !BODY || !SMILE || !TXT || !document.body.animate) { historia(); return; }   // si el navegador no puede, pasa directo a las frases
+        const cont = document.createElement('div'); cont.className = 'lv'; cont.innerHTML = `<div class="lvb"></div><svg viewBox="6 6 706 673" role="img" aria-label="PIKAZO, publicidad inteligente"><defs><clipPath id="lvh"><path d="${ISO}"/></clipPath><clipPath id="lvt"><rect class="wt" x="6" y="470" width="706" height="175"/></clipPath><clipPath id="lvt2"><rect class="wt2" x="6" y="470" width="706" height="175"/></clipPath><clipPath id="lvp"><rect class="wp" x="6" y="640" width="706" height="40"/></clipPath></defs>
+          <g class="cam"><path class="iso" d="${ISO}" fill="#201452"/><g clip-path="url(#lvh)"><path class="cuerpo" d="${BODY}" fill="#FFD302" fill-rule="evenodd"/></g>
+          <circle class="ojo oi" cx="263" cy="173" r="34" fill="#FFD302"/><circle class="ojo od" cx="405.33" cy="173.64" r="34.14" fill="#FFD302"/><path class="sonrisa" d="${SMILE}" fill="#FFFFFF" fill-rule="evenodd"/><circle class="bola" cx="480.41" cy="254.07" r="47.1" fill="#FFD302"/>
+          <g clip-path="url(#lvt2)"><path d="${TXT}" fill="#FFD302" fill-rule="evenodd"/></g><g clip-path="url(#lvt)"><path d="${TXT}" fill="#201452" fill-rule="evenodd"/></g><circle class="pluma" cx="0" cy="560" r="9" fill="#FFD302"/><g clip-path="url(#lvp)" fill="#201452">${PUB}</g></g></svg>`;
+        v.insertBefore(cont, esc);
+        const q = c => cont.querySelector(c), A = (el, k, o) => el.animate(k, Object.assign({ fill: 'both', easing: 'cubic-bezier(.3,.7,.2,1)' }, o));
+        const oi = q('.oi'), od = q('.od'), ojos = [oi, od], cam = q('.cam'), lvb = q('.lvb');
+        const parpadeo = (d, y) => ojos.forEach(o => A(o, [{ transform: `translate(0,${y}px) scaleY(1)` }, { transform: `translate(0,${y}px) scaleY(.08)`, offset: .45 }, { transform: `translate(0,${y}px) scaleY(1)` }], { delay: d, duration: 360, easing: 'ease-in-out', fill: 'none' }));
+        A(cam, [{ transform: 'translate(359px,342px) scale(2.1) translate(-370px,-215px)' }, { transform: 'translate(359px,342px) scale(2.1) translate(-370px,-215px)' }], { duration: 2900 });
+        ojos.forEach((o, i) => A(o, [{ transform: 'translate(0,-70px) scale(0)' }, { transform: 'translate(0,-70px) scale(1.15)', offset: .5 }, { transform: 'translate(0,-70px) scale(1)' }], { delay: 200 + i * 90, duration: 500, easing: 'ease-out' }));
+        parpadeo(900, -70);
+        ojos.forEach((o, i) => A(o, [{ transform: 'translate(0,-70px)', filter: 'blur(0)' }, { transform: 'translate(0,8px)', filter: 'blur(3px)', offset: .7 }, { transform: 'translate(0,0)', filter: 'blur(0)' }], { delay: 1350 + i * 40, duration: 650, fill: 'forwards' }));
+        parpadeo(2100, 0); parpadeo(3350, 0);
+        A(q('.sonrisa'), [{ transform: 'scale(.05,.2)', opacity: 0 }, { transform: 'scale(1.08,1.1)', opacity: 1, offset: .7 }, { transform: 'scale(1)', opacity: 1 }], { delay: 2200, duration: 520, easing: 'ease-out' });
+        A(q('.bola'), [{ transform: 'scale(0)' }, { transform: 'scale(.25)', offset: .3 }, { transform: 'scale(1.12)', offset: .8 }, { transform: 'scale(1)' }], { delay: 2350, duration: 650, easing: 'ease-out' });
+        A(q('.iso'), [{ opacity: 0, transform: 'scale(1.35)' }, { opacity: 0, transform: 'scale(1.35)', offset: .01 }, { opacity: 1, transform: 'scale(1)' }], { delay: 2900, duration: 700 });
+        A(q('.cuerpo'), [{ opacity: 0 }, { opacity: 1 }], { delay: 2950, duration: 450 });
+        A(oi, [{ fill: '#FFD302' }, { fill: '#201452' }], { delay: 3000, duration: 400, fill: 'forwards' });   // el ojo izquierdo pasa a ser el hueco del isotipo
+        A(lvb, [{ opacity: 0 }, { opacity: 1 }], { delay: 2880, duration: 220, easing: 'linear' });   // el fondo pasa a blanco
+        A(cam, [{ transform: 'translate(359px,342px) scale(2.1) translate(-370px,-215px)', filter: 'blur(4px)' }, { transform: 'none', filter: 'blur(0)' }], { delay: 2900, duration: 1000, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' });
+        const wt = q('.wt'), wt2 = q('.wt2'), pl = q('.pluma');   // el trazo escribe PIKAZO: primero en amarillo y detrás queda azul
+        A(wt2, [{ width: '0px' }, { width: '706px' }], { delay: 3950, duration: 1500, easing: 'cubic-bezier(.45,0,.3,1)' });
+        A(wt, [{ width: '0px' }, { width: '706px' }], { delay: 4150, duration: 1500, easing: 'cubic-bezier(.45,0,.3,1)' });
+        A(pl, Array.from({ length: 13 }, (_, i) => ({ transform: `translate(${6 + i / 12 * 706}px,${[-40, 30, -10, 45, -35, 20, -45, 35, -5, 40, -30, 15, 0][i]}px)`, opacity: i === 12 ? 0 : 1 })), { delay: 3950, duration: 1500, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'forwards' });
+        A(q('.wp'), [{ width: '0px' }, { width: '706px' }], { delay: 5650, duration: 700, easing: 'ease-out' });
+        T(() => { fase = 'logo-listo'; toca.hidden = false; v.classList.add('logo-ve'); }, 6600);
+        T(listoLogo, 6600);
+      };
       const abrir = () => { if (fase !== 'sobre') return; fase = 'abriendo'; sobre.classList.add('abre');   // la solapa se abre
-        T(() => { sobre.classList.add('crece'); velo.classList.add('ve'); }, 750);   // el sobre crece hasta llenar la pantalla de amarillo
-        T(() => sobre.remove(), 1850);   // la pantalla queda toda amarilla un momento
-        T(() => velo.classList.add('azul'), 2500);   // y luego pasa a azul marino, despacio para que se note
-        T(() => { fase = 'logo'; v.classList.add('destello'); }, 3800);   // el destello se abre y va dejando ver el logo
-        T(() => { velo.remove(); v.classList.add('logo-ve'); fase = 'logo-listo'; toca.hidden = false; }, 5400); };
+        T(() => sobre.classList.add('fuera'), 800);   // el sobre se va
+        T(() => { sobre.remove(); fase = 'logo'; animaLogo(() => {}); }, 1500); };
       sobre.onclick = abrir; sobre.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } }; sobre.focus();
     });
   }
