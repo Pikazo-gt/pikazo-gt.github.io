@@ -276,7 +276,7 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
         const LET = [[13, 129], [141, 189], [193, 312], [314, 446], [447, 579], [587, 706]];   // dónde va cada letra de PIKAZO en el logo
         const zz = (a, b) => { const w = b - a; return `M${a + w * .1} 470L${a + w * .3} 640L${a + w * .5} 470L${a + w * .7} 640L${a + w * .9} 470L${b} 640`; };
         const masc = LET.map((l, i) => `<mask id="lvm${i}" maskUnits="userSpaceOnUse" x="0" y="440" width="720" height="230"><path class="mz mz${i}" d="${zz(l[0], l[1])}" fill="none" stroke="#fff" stroke-width="${Math.max(44, (l[1] - l[0]) * .34)}" stroke-linecap="round" stroke-linejoin="round"/></mask><mask id="lvn${i}" maskUnits="userSpaceOnUse" x="0" y="440" width="720" height="230"><path class="mn mn${i}" d="${zz(l[0], l[1])}" fill="none" stroke="#fff" stroke-width="${Math.max(44, (l[1] - l[0]) * .34)}" stroke-linecap="round" stroke-linejoin="round"/></mask><clipPath id="lvc${i}"><rect x="${l[0] - 3}" y="470" width="${l[1] - l[0] + 6}" height="175"/></clipPath>`).join('');
-        const letras = LET.map((l, i) => `<g clip-path="url(#lvc${i})"><path d="${TXT}" fill="#FFD302" fill-rule="evenodd" mask="url(#lvm${i})"/><path d="${TXT}" fill="#201452" fill-rule="evenodd" mask="url(#lvn${i})"/></g>`).join('');
+        const letras = LET.map((l, i) => `<g clip-path="url(#lvc${i})"><path d="${TXT}" fill="#FFD302" fill-rule="evenodd" mask="url(#lvm${i})"/><path d="${TXT}" fill="#201452" fill-rule="evenodd" mask="url(#lvn${i})"/><path class="lf lf${i}" d="${TXT}" fill="#201452" fill-rule="evenodd" opacity="0"/></g>`).join('');   // capa sólida: al terminar el trazo la letra queda rellena
         const cont = document.createElement('div'); cont.className = 'lv'; cont.innerHTML = `<div class="lvb"></div><svg viewBox="6 6 706 673" role="img" aria-label="PIKAZO, publicidad inteligente"><defs><clipPath id="lvh"><path d="${ISO}"/></clipPath><clipPath id="lvp"><rect class="wp" x="6" y="640" width="706" height="40"/></clipPath>${masc}</defs>
           <g class="cam"><path class="iso" d="${ISO}" fill="#201452"/><g clip-path="url(#lvh)"><path class="cuerpo" d="${BODY}" fill="#FFD302" fill-rule="evenodd"/></g>
           <g class="cara"><circle class="ojo oi" cx="263" cy="173" r="34" fill="#FFD302"/><circle class="ojo od" cx="405.33" cy="173.64" r="34.14" fill="#FFD302"/><path class="sonrisa" d="${SMILE}" fill="#FFFFFF" fill-rule="evenodd"/><circle class="bola" cx="480.41" cy="254.07" r="47.1" fill="#FFD302"/></g>
@@ -288,7 +288,7 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
         const q = c => cont.querySelector(c), qa = c => [...cont.querySelectorAll(c)], A = (el, k, o) => { o = Object.assign({ fill: 'both', easing: 'cubic-bezier(.3,.7,.2,1)', delay: 0 }, o); o.delay *= VEL; o.duration *= VEL; return el.animate(k, o); };
         const oi = q('.oi'), od = q('.od'), ojos = [oi, od], cam = q('.cam'), cara = q('.cara');
         const parpadeo = (d, dur) => ojos.forEach(o => A(o, [{ transform: 'scaleY(1)' }, { transform: 'scaleY(.07)', offset: .4 }, { transform: 'scaleY(.07)', offset: .6 }, { transform: 'scaleY(1)' }], { delay: d, duration: dur || 300, easing: 'ease-in-out', fill: 'none', composite: 'add' }));
-        const CARA = 'translate(359px,300px) scale(2.1) translate(-372px,-235px)', ISOC = 'translate(359px,330px) scale(1.5) translate(-359px,-224px)';
+        const CARA = 'translate(359px,300px) scale(2.1) translate(-372px,-235px)', ISOC = 'translate(359px,330px) scale(1.8) translate(-359px,-224px)';
         const OJOS = 'translate(359px,300px) scale(2.1) translate(-334px,-180px)';   // al principio la cámara mira solo los ojos; cuando sale la bolita se corre para que quepa toda la cara
         A(cam, [{ transform: OJOS }, { transform: OJOS, offset: 2250 / 3250 }, { transform: CARA }], { duration: 3250, easing: 'ease-in-out' });
         ojos.forEach((o, i) => A(o, [{ transform: 'scale(0)' }, { transform: 'scale(1.18)', offset: .65 }, { transform: 'scale(1)' }], { delay: 140 + i * 90, duration: 260, easing: 'ease-out' }));
@@ -296,20 +296,21 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
         A(cara, [{ transform: 'rotate(0)' }, { transform: 'rotate(-11deg) translate(-14px,6px)', offset: .3 }, { transform: 'rotate(-11deg) translate(-14px,6px)', offset: .7 }, { transform: 'rotate(0)' }], { delay: 1400, duration: 900, easing: 'ease-in-out', fill: 'none' });
         parpadeo(1620, 300); parpadeo(2150, 260);
         A(q('.sonrisa'), [{ transform: 'scale(.08,.25)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .7 }, { transform: 'scale(1)', opacity: 1 }], { delay: 2250, duration: 280, easing: 'ease-out' });
-        A(q('.bola'), [{ transform: 'scale(0)' }, { transform: 'scale(.22)', offset: .25 }, { transform: 'scale(1.12)', offset: .8 }, { transform: 'scale(1)' }], { delay: 2420, duration: 380, easing: 'ease-out' });
+        A(q('.bola'), [{ transform: 'scale(0)' }, { transform: 'scale(.22)', offset: .25 }, { transform: 'scale(1.12)', offset: .8 }, { transform: 'scale(1)' }], { delay: 2540, duration: 380, easing: 'ease-out' });
         A(cara, [{ transform: 'translate(0,0)', filter: 'blur(0)' }, { transform: 'translate(22px,0)', filter: 'blur(2px)', offset: .5 }, { transform: 'translate(0,0)', filter: 'blur(0)' }], { delay: 2780, duration: 320, easing: 'ease-in-out', fill: 'none', composite: 'add' });
         parpadeo(2960, 300);
         A(q('.cuerpo'), [{ opacity: 0 }, { opacity: 1 }], { delay: 3130, duration: 90, easing: 'linear' });   // aparece la figura amarilla
         A(oi, [{ fill: '#FFD302' }, { fill: '#201452' }], { delay: 3130, duration: 90, easing: 'linear', fill: 'forwards' });
         A(q('.iso'), [{ opacity: 0 }, { opacity: 1 }], { delay: 3250, duration: 60, easing: 'linear' });
         A(q('.lvb'), [{ opacity: 0 }, { opacity: 1 }], { delay: 3250, duration: 60, easing: 'linear' });   // corte a blanco
-        A(cam, [{ transform: 'translate(330px,330px) scale(2.7) translate(-372px,-235px)', filter: 'blur(7px)' }, { transform: ISOC, filter: 'blur(0)' }], { delay: 3250, duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+        A(cam, [{ transform: 'translate(330px,330px) scale(3.3) translate(-372px,-235px)', filter: 'blur(7px)' }, { transform: ISOC, filter: 'blur(0)' }], { delay: 3250, duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
         A(cam, [{ transform: ISOC }, { transform: 'none' }], { delay: 3670, duration: 560, easing: 'cubic-bezier(.6,0,.25,1)', fill: 'forwards' });
-        A(q('.cometa'), [{ strokeDasharray: '0.2 1.3', strokeDashoffset: '0.2' }, { strokeDasharray: '0.2 1.3', strokeDashoffset: '-1' }], { delay: 3580, duration: 650, easing: 'cubic-bezier(.4,0,.4,1)' });
-        A(q('.cola'), [{ strokeDasharray: '0.12 1.3', strokeDashoffset: '0.28' }, { strokeDasharray: '0.12 1.3', strokeDashoffset: '-0.95' }], { delay: 3620, duration: 650, easing: 'cubic-bezier(.4,0,.4,1)' });
+        A(q('.cometa'), [{ strokeDasharray: '0.36 1.4', strokeDashoffset: '0.36' }, { strokeDasharray: '0.36 1.4', strokeDashoffset: '-1' }], { delay: 3580, duration: 650, easing: 'cubic-bezier(.4,0,.4,1)' });
+        A(q('.cola'), [{ strokeDasharray: '0.22 1.4', strokeDashoffset: '0.4' }, { strokeDasharray: '0.22 1.4', strokeDashoffset: '-0.95' }], { delay: 3620, duration: 650, easing: 'cubic-bezier(.4,0,.4,1)' });
         LET.forEach((l, i) => { const d = 4100 + i * 190;   // cada letra: primero un trazo amarillo y enseguida queda azul
           [['.mz', 0, 300], ['.mn', 150, 320]].forEach(([c, x, du]) => { const m = q(c + i), L = m.getTotalLength ? m.getTotalLength() + 60 : 900; m.style.strokeDasharray = L + ' ' + L; m.style.strokeDashoffset = L;
-            A(m, [{ strokeDashoffset: L + 'px' }, { strokeDashoffset: '0px' }], { delay: d + x, duration: du, easing: 'ease-out' }); }); });
+            A(m, [{ strokeDashoffset: L + 'px' }, { strokeDashoffset: '0px' }], { delay: d + x, duration: du, easing: 'ease-out' }); });
+          A(q('.lf' + i), [{ opacity: 0 }, { opacity: 1 }], { delay: d + 330, duration: 160, easing: 'linear' }); });
         A(q('.aro'), [{ strokeDasharray: '1 1', strokeDashoffset: '1', opacity: 1 }, { strokeDasharray: '1 1', strokeDashoffset: '0', opacity: 1, offset: .6 }, { strokeDasharray: '1 1', strokeDashoffset: '0', opacity: 0 }], { delay: 5450, duration: 650, easing: 'ease-out' });
         A(q('.wp'), [{ width: '0px' }, { width: '706px' }], { delay: 5800, duration: 520, easing: 'ease-out' });
         cont.style.visibility = '';
