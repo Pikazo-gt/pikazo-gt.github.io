@@ -29,14 +29,39 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
 .sug{background:#fffbe0;border:1px dashed #e6c200;border-radius:14px;padding:10px 14px;margin-top:10px;font-size:14px}.sug button{font:600 14px Inter,sans-serif;border:0;background:var(--a);color:var(--m);border-radius:999px;padding:6px 12px;margin:6px 6px 0 0;cursor:pointer}
 .bd{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}.bd span{background:var(--a);color:var(--m);font-weight:700;font-size:13px;padding:4px 12px;border-radius:999px}
 .op{display:flex;gap:14px;align-items:center;margin-top:8px}.op img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:4px solid var(--a)}
-.bv{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 38%,#2e2270,#201452 70%);color:#fff;text-align:center;overflow:hidden}
-.bv .in{max-width:520px;position:relative}.bv h2{font-size:clamp(30px,8vw,48px);color:var(--a);margin-top:18px}.bv p{font-size:18px;line-height:1.5;margin:14px 0 0;opacity:0;animation:sube .8s ease forwards}
-.bv .lg{width:96px;height:96px;margin:0 auto;border-radius:24px;background:var(--a);display:grid;place-items:center;animation:pop 1s cubic-bezier(.2,1.6,.4,1) both}.bv .lg span{width:44px;height:44px;border-radius:50%;background:var(--m)}
-.bv h2{opacity:0;animation:sube .8s .5s ease forwards}.bv .btn{max-width:280px;opacity:0;animation:sube .8s 2.6s ease forwards}
-.bv i{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--a);opacity:0;animation:chispa 3s ease-out infinite}
+.bv{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 42%,#33267d,#201452 62%,#130c36);color:#fff;text-align:center;overflow:hidden;font-family:Inter,sans-serif}
+.bv:before,.bv:after{content:'';position:absolute;top:-10%;width:38%;height:120%;background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 70%);filter:blur(6px);pointer-events:none}.bv:before{left:6%;transform:rotate(-14deg)}.bv:after{right:6%;transform:rotate(14deg)}
+.bv .esc{position:relative;width:min(280px,70vw);aspect-ratio:1;display:grid;place-items:center;cursor:pointer;border:0;background:none;padding:0;color:inherit}
+.bv .halo{position:absolute;inset:-60%;border-radius:50%;background:radial-gradient(circle,rgba(255,211,2,.55),rgba(255,211,2,0) 60%);opacity:0;transform:scale(.3)}
+.bv .rayos{position:absolute;inset:-80%;opacity:0;background:repeating-conic-gradient(rgba(255,211,2,.22) 0 8deg,transparent 8deg 24deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 20%,transparent 62%);mask:radial-gradient(circle,#000 20%,transparent 62%)}
+.bv .caja{position:relative;width:62%;height:52%;margin-top:22%;animation:flota 2.4s ease-in-out infinite}
+.bv .cu{position:absolute;inset:0;border-radius:10px;background:linear-gradient(90deg,#f3c500,#FFD302 40%,#ffe35c);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.bv .cu:before{content:'';position:absolute;left:43%;width:14%;top:0;bottom:0;background:#6b4fe0}
+.bv .ta{position:absolute;left:-7%;right:-7%;top:-22%;height:26%;border-radius:8px;background:linear-gradient(90deg,#f3c500,#ffe35c);box-shadow:0 6px 14px rgba(0,0,0,.3);transform-origin:20% 100%}
+.bv .ta:before{content:'';position:absolute;left:43.5%;width:13%;top:0;bottom:0;background:#6b4fe0}
+.bv .ta b{position:absolute;left:50%;bottom:92%;width:34%;height:60%;transform:translateX(-50%)}.bv .ta b:before,.bv .ta b:after{content:'';position:absolute;bottom:0;width:50%;height:100%;border:8px solid #6b4fe0;border-radius:50% 50% 0 50%}.bv .ta b:before{left:0;transform:rotate(-25deg)}.bv .ta b:after{right:0;border-radius:50% 50% 50% 0;transform:rotate(25deg)}
+.bv .lg{position:absolute;left:50%;top:44%;width:86px;height:86px;margin:-43px 0 0 -43px;border-radius:22px;background:var(--a);display:grid;place-items:center;opacity:0;transform:translateY(40px) scale(.2);box-shadow:0 0 0 8px rgba(255,211,2,.25),0 0 60px rgba(255,211,2,.8)}.bv .lg span{width:40px;height:40px;border-radius:50%;background:var(--m)}
+.bv .tq{margin-top:22px;font-weight:600;letter-spacing:.02em;opacity:.85;animation:late 1.6s ease-in-out infinite}
+.bv .msg{max-width:540px;position:relative;display:none}.bv h2{font-family:var(--h);font-size:clamp(28px,7vw,44px);color:var(--a);margin:0;line-height:1.1}
+.bv .msg p{font-size:17px;line-height:1.55;margin:14px 0 0;opacity:0}.bv .msg .btn{max-width:280px;opacity:0}
+.bv i{position:absolute;left:50%;top:50%;width:10px;height:14px;border-radius:2px;opacity:0;pointer-events:none}
+.bv.abre .caja{animation:sacude .7s ease-in-out both}.bv.abre .tq{display:none}
+.bv.abre .ta{animation:tapa .9s .65s cubic-bezier(.3,.8,.4,1) forwards}
+.bv.abre .halo{animation:halo 1.6s .75s ease-out forwards}.bv.abre .rayos{animation:rayos 6s .8s linear forwards}
+.bv.abre .lg{animation:sale 1s .85s cubic-bezier(.2,1.5,.4,1) forwards}
+.bv.abre i{animation:confeti var(--d) var(--t) cubic-bezier(.15,.7,.4,1) forwards}
+.bv.lista .esc{animation:sube_esc .8s ease forwards;cursor:default}.bv.lista .msg{display:block}
+.bv.lista h2{animation:sube .7s .2s ease both}.bv.lista .msg p{animation:sube .7s ease forwards}.bv.lista .msg .btn{animation:sube .7s 2.2s ease forwards}
+@keyframes flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}@keyframes late{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes sacude{0%,100%{transform:none}15%{transform:rotate(-7deg) scale(1.03)}30%{transform:rotate(7deg)}45%{transform:rotate(-6deg) scale(1.05)}60%{transform:rotate(6deg)}80%{transform:rotate(-3deg) scale(1.08)}}
+@keyframes tapa{to{transform:translate(55%,-260%) rotate(38deg);opacity:0}}
+@keyframes halo{0%{opacity:0;transform:scale(.3)}35%{opacity:1;transform:scale(1.1)}100%{opacity:.35;transform:scale(1)}}
+@keyframes rayos{0%{opacity:0;transform:rotate(0)}15%{opacity:1}100%{opacity:.5;transform:rotate(120deg)}}
+@keyframes sale{to{opacity:1;transform:translateY(-70px) scale(1)}}
+@keyframes confeti{0%{opacity:1;transform:translate(-50%,-50%) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r))}}
+@keyframes sube_esc{to{transform:scale(.55);margin:-60px 0 -50px}}
 @keyframes pop{from{transform:scale(0) rotate(-90deg)}to{transform:none}}@keyframes sube{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-@keyframes chispa{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.2)}}
-@media(prefers-reduced-motion:reduce){.bv *{animation:none!important;opacity:1!important}}
+@media(prefers-reduced-motion:reduce){.bv *,.bv *:before,.bv *:after{animation:none!important;transition:none!important}.bv.lista .msg p,.bv.lista .msg .btn,.bv.lista h2{opacity:1}.bv .ta,.bv i,.bv .tq{display:none}.bv .lg{opacity:1;transform:translateY(-70px)}}
 .mas{text-align:center}.mas h2{font-size:24px}.sig{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:16px;justify-items:stretch}
 .sig a{display:flex;flex-direction:column;align-items:center;gap:8px;background:#F4F3F8;border-radius:0 24px 0 24px;padding:16px 10px;color:var(--m);text-decoration:none;font-weight:700;font-size:14px;line-height:1.25;text-align:center}
 .sig a:hover{background:#fffbe0}.sig b.c{width:64px;height:64px;border-radius:50%;flex:none;background-color:var(--m);color:var(--a);display:grid;place-items:center;font-size:18px;border:3px solid var(--a)}
@@ -65,8 +90,6 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
   const PRECIO_REF = { 'Anfitriones': 'Q300 a Q600 por evento de 3 a 4 horas', 'Recepcionistas': 'Q250 a Q500 por evento', 'Meseros': 'Q150 a Q300 por evento', 'Modelaje de producto': 'Q300 a Q800 por sesión de fotos o video', 'Conductores': 'Q500 a Q1,200 por evento', 'Locución': 'Q150 a Q400 por spot grabado; perifoneo Q150 a Q300 por hora',
     'Fotografía y video': 'Fotos de evento Q800 a Q2,000; video Q1,200 a Q3,000', 'Eventos': 'Desde Q1,000, o 10 a 15 % del presupuesto del evento', 'Comunicación': 'Q400 a Q1,500 por proyecto',
     'Creadores de contenido': 'Q300 a Q800 por video o publicación', 'Otro': 'Según el servicio' };
-  /* bienvenida: A = «Hemos visto su talento», B = «Le hemos estado observando» (PIKAZO elige) */
-  const BIENVENIDA = 'A';
   const insLista = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
   const es = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const img = u => /^https:\/\/lh3\.googleusercontent\.com\/d\/[-\w]+=s\d+$/.test(u || '') ? u : '';
@@ -172,18 +195,27 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
     };
   }
 
-  function bienvenida(nombre) {
+  function bienvenida(nombre) {   // el talento abre un regalo: se sacude, salta la tapa, sale la luz y el confeti, y aparece la invitación
     return new Promise(listo => {
-      const v = document.createElement('div'); v.className = 'bv'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Bienvenida');
-      const frase = (window.BV_DEMO || BIENVENIDA) === 'B' ? 'Le hemos estado observando.' : 'Hemos visto su talento.';
-      v.innerHTML = Array.from({ length: 14 }, (_, i) => `<i style="left:50%;top:38%;--x:${Math.round(Math.cos(i / 14 * 6.28) * 220)}px;--y:${Math.round(Math.sin(i / 14 * 6.28) * 220)}px;animation-delay:${(i % 7) * .35}s"></i>`).join('')
-        + `<div class="in"><div class="lg" aria-hidden="true"><span></span></div><h2>Bienvenido al mundo PIKAZO${nombre ? ', ' + es(nombre.split(' ')[0]) : ''}</h2>
-        <p style="animation-delay:1s"><b>${frase}</b> Ahora queremos que sea parte de este proyecto.</p>
-        <p style="animation-delay:1.6s">No buscamos quitarle su tiempo ni su dinero. Queremos que, en sus tiempos libres, gane más con lo que sabe hacer.</p>
-        <p style="animation-delay:2.1s">Así los clientes de PIKAZO van a saber que usted existe, para todo lo que nosotros no hacemos y usted sí.</p>
-        <button class="btn" type="button">Entrar</button></div>`;
-      document.body.appendChild(v); const b = v.querySelector('button'); b.focus();
-      b.onclick = () => { v.remove(); listo(); };
+      const v = document.createElement('div'); v.className = 'bv'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Invitación de PIKAZO');
+      const col = ['#FFD302', '#ffffff', '#8f78ff', '#ff5fa2', '#FFD302', '#5ee0c8'];
+      const conf = Array.from({ length: 70 }, (_, i) => { const ang = Math.random() * 6.283, dist = 160 + Math.random() * 320;
+        return `<i style="background:${col[i % col.length]};--x:${Math.round(Math.cos(ang) * dist)}px;--y:${Math.round(Math.sin(ang) * dist - 80)}px;--r:${Math.round(Math.random() * 900 - 450)}deg;--d:${(1.4 + Math.random() * 1.2).toFixed(2)}s;--t:${(0.8 + Math.random() * 0.25).toFixed(2)}s;${i % 3 ? '' : 'border-radius:50%;width:9px;height:9px;'}"></i>`; }).join('');
+      const n = nombre ? ', ' + es(nombre.split(' ')[0]) : '';
+      v.innerHTML = `<div style="display:grid;justify-items:center;position:relative">
+        <button class="esc" type="button" aria-label="Abrir el regalo"><span class="rayos"></span><span class="halo"></span>${conf}<span class="caja"><span class="cu"></span><span class="ta"><b></b></span></span><span class="lg" aria-hidden="true"><span></span></span></button>
+        <div class="tq">Toque el regalo para abrirlo</div>
+        <div class="msg"><h2>Le damos la bienvenida a PIKAZO${n}</h2>
+          <p style="animation-delay:.6s">Su talento no pasó desapercibido. Por eso queremos invitarle a formar parte del equipo de talentos de PIKAZO.</p>
+          <p style="animation-delay:1.1s">Aquí, las personas y los negocios que buscan lo que usted hace lo van a encontrar. PIKAZO atiende al cliente, coordina el trabajo y emite la factura; usted se dedica a lo que mejor sabe hacer.</p>
+          <p style="animation-delay:1.6s">Usted decide cuándo trabaja. No le pedimos dinero ni le quitamos su tiempo: es una oportunidad para ganar más con su talento, en sus tiempos libres.</p>
+          <button class="btn" type="button">Ver la invitación</button></div></div>`;
+      document.body.appendChild(v);
+      const caja = v.querySelector('.esc'), btn = v.querySelector('.msg .btn'); let abierto = false;
+      const abrir = () => { if (abierto) return; abierto = true; v.classList.add('abre'); caja.setAttribute('aria-label', 'Regalo abierto');
+        setTimeout(() => { v.classList.add('lista'); btn.focus(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 2300); };
+      caja.onclick = abrir; caja.focus(); setTimeout(abrir, 6000);
+      btn.onclick = () => { v.remove(); listo(); };
     });
   }
   async function ficha() {
