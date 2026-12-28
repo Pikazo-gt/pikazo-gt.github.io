@@ -345,10 +345,12 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
         <label class="ck"><input type="checkbox" id="compromiso"><span>Me comprometo a un trato profesional y respetuoso con los clientes, con enfoque comercial, y acepto cómo trabaja PIKAZO.</span></label>
         <label class="ck"><input type="checkbox" id="autoriza"><span>Autorizo a PIKAZO a publicar en su página mi nombre, mis servicios, mis redes, mi WhatsApp y las fotos que envío.</span></label>
         <div id="err"></div>
-        <button class="btn" type="submit" id="env">Enviar mi ficha</button>
+        <p class="m" style="margin:18px 0 0;font-size:14px">Su ficha se guarda solo cuando toque «Confirmar y enviar». Ese mismo botón le avisa a PIKAZO por WhatsApp.</p><button class="btn" type="submit" id="env">Confirmar y enviar</button>
       </form>`;
     const $ = id => document.getElementById(id);
     entra($('f'));
+    let cambio = false, guardado = false; $('f').addEventListener('input', () => { cambio = true; }); $('f').addEventListener('change', () => { cambio = true; });
+    addEventListener('beforeunload', e => { if (cambio && !guardado) { e.preventDefault(); e.returnValue = ''; } });
     ['nombre', 'dedica', 'servicios', 'zona', 'redes', 'whatsapp'].forEach(k => { if (pre[k]) $(k).value = pre[k]; }); const preCats = insLista(pre.categoria); $('cats').querySelectorAll('input').forEach(c => { c.checked = preCats.indexOf(c.value) >= 0; });
     const filaPr = (p = {}) => { const d = document.createElement('div'); d.className = 'pr'; d.style.cssText = 'display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;margin-top:8px';
       d.innerHTML = `<input placeholder="Servicio (ej. conducción de evento)" maxlength="60" value="${es(p.s || '')}"><input inputmode="numeric" placeholder="Q" maxlength="6" value="${p.q || ''}"><select style="font:inherit;padding:12px;border:1.5px solid #cfcbe0;border-radius:12px;background:#fff;color:var(--m)"><option value="fijo">Precio fijo</option><option value="hora" ${p.t === 'hora' ? 'selected' : ''}>Por hora</option></select><input inputmode="numeric" placeholder="Mínimo de horas" maxlength="2" value="${p.t === 'hora' && p.min ? p.min : ''}"><input placeholder="Detalle (ej. incluye guion)" maxlength="30" value="${es(p.u || '')}" style="grid-column:1/-1">`; $('prs').appendChild(d); };
@@ -411,8 +413,10 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
         for (let i = 0; i < fotos.length; i++) d.fotos.push(await subir(fotos[i], b, `Subiendo foto de trabajo ${i + 1} de ${fotos.length}…`));
         b.textContent = 'Enviando…';
         const r = await llamar('talento_enviar', d); if (!r || r.error) throw new Error((r && r.error) || 'No se pudo enviar.');
-        app.innerHTML = '<div class="card"><h1>¡Gracias!</h1><p>Su ficha llegó a PIKAZO. Le avisaremos cuando su perfil esté publicado.</p><a class="btn d" href="./">Ver la página de PIKAZO</a></div>';
-      } catch (x) { mal(x.message); b.disabled = false; b.textContent = 'Enviar mi ficha'; }
+        guardado = true; const aviso = `https://wa.me/${LEO}?text=${encodeURIComponent('Hola, soy ' + d.nombre + '. Ya llené y confirmé mi ficha de talento PIKAZO.')}`;
+        app.innerHTML = `<div class="card"><h1>¡Gracias!</h1><p>Su ficha quedó guardada en PIKAZO. Le abrimos WhatsApp con el aviso listo: solo tiene que enviarlo. Le avisaremos cuando su perfil esté publicado.</p><a class="btn" href="${aviso}" target="_blank" rel="noopener">Enviar el aviso por WhatsApp</a><a class="btn d" href="./">Ver la página de PIKAZO</a></div>`;
+        location.href = aviso;
+      } catch (x) { mal(x.message); b.disabled = false; b.textContent = 'Confirmar y enviar'; }
     };
   }
   q.get('solicitud') ? solicitud() : slug ? perfil() : ficha();
