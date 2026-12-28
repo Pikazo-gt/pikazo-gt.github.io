@@ -72,6 +72,8 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
 .wr .carta img{width:46%;margin-bottom:30%;transition:margin .9s ease,width .9s ease}
 .wr .sobre.abre .carta{transform:translateY(-58%)}
 .wr .sobre.frente .carta{z-index:6;transform:translateY(-12%) scale(1.25);transition:transform .9s cubic-bezier(.2,1,.3,1)}.wr .sobre.frente .carta img{width:62%;margin-bottom:0}
+.wr canvas.tinta{filter:url(#pkz-goo);transition:opacity .7s ease}.wr canvas.tinta.fuera{opacity:0}
+.wr .carta.tinta-sale{transition:opacity .45s ease;opacity:0}
 .wr .carta.ida img{visibility:hidden}.wr .carta.ida{transition:opacity .7s .3s ease,transform 1s ease;opacity:0;transform:translateY(-6%) scale(1.15)}
 .wr .fr2{position:absolute;inset:0;border-radius:14px;background:#3a2b97;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);z-index:2;transition:opacity .6s ease,transform .7s ease}
 .wr .tapa{position:absolute;left:0;right:0;top:0;height:62%;transform-origin:top;background:#FFD302;clip-path:polygon(0 0,100% 0,50% 100%);border-radius:14px 14px 0 0;z-index:3;transition:opacity .6s ease}
@@ -253,16 +255,16 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
           <div class="dec"><button class="btn" type="button" data-armar>Armar mi perfil</button><a class="btn otro" data-q="charla" target="_blank" rel="noopener" href="${wa(quien + 'Me interesa ser parte de PIKAZO Talentos. Quisiera agendar una charla informativa.')}">Agendar una charla informativa</a></div><p class="nota"></p>`]];
       const DEC = 4, PERFIL = 5;
       const v = document.createElement('div'); v.className = 'wr'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Invitación de PIKAZO');
-      v.innerHTML = `<div class="bl b1"><i></i></div><div class="bl b2"><i></i></div><div class="bl b3"><i></i></div><canvas aria-hidden="true"></canvas>
+      v.innerHTML = `<div class="bl b1"><i></i></div><div class="bl b2"><i></i></div><div class="bl b3"><i></i></div><canvas aria-hidden="true"></canvas><canvas class="tinta" aria-hidden="true"></canvas><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pkz-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter></svg>
         <div class="barras" aria-hidden="true">${ESC.map(() => '<i><b></b></i>').join('')}</div><div class="top"><span></span><button class="salta" type="button">Saltar</button></div>
         <div class="sobre" role="button" tabindex="0" aria-label="Abrir la invitación"><div class="sb"><div class="fondo"></div><div class="carta"><img src="${LOGO_COLOR}" alt=""></div><div class="fr2"></div><div class="tapa"></div><div class="sello"><span></span></div></div><p>Toque para abrir su invitación</p></div>
         <img class="lgo" src="${LOGO_INTRO}" alt="PIKAZO"><div class="esc" aria-live="polite"></div><p class="toca" hidden>Toque para continuar</p>`;
       document.body.appendChild(v);
-      const $v = c => v.querySelector(c), cv = $v('canvas'), cx = cv.getContext && cv.getContext('2d'), img = $v('.lgo'), esc = $v('.esc'), toca = $v('.toca'), sobre = $v('.sobre'), carta = $v('.carta'), barras = [...v.querySelectorAll('.barras i')], bls = [...v.querySelectorAll('.bl')];
+      const $v = c => v.querySelector(c), cv = $v('canvas'), cx = cv.getContext && cv.getContext('2d'), tc = $v('canvas.tinta'), tx = tc.getContext && tc.getContext('2d'), img = $v('.lgo'), esc = $v('.esc'), toca = $v('.toca'), sobre = $v('.sobre'), carta = $v('.carta'), barras = [...v.querySelectorAll('.barras i')], bls = [...v.querySelectorAll('.bl')];
       const suave = matchMedia('(prefers-reduced-motion: reduce)').matches;   // con animaciones apagadas en el equipo no se salta nada: solo hay menos piezas
       let W = 0, H = 0, dpr = 1, P = [], t0 = 0, raf = 0, fase = 'sobre', idx = -1, timers = [], listoTocar = 0;
       const T = (f, ms) => timers.push(setTimeout(f, ms));
-      const medir = () => { dpr = Math.min(2, window.devicePixelRatio || 1); W = v.clientWidth; H = v.clientHeight; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; if (cx) cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+      const medir = () => { dpr = Math.min(2, window.devicePixelRatio || 1); W = v.clientWidth; H = v.clientHeight; [cv, tc].forEach(c => { c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px'; }); if (cx) cx.setTransform(dpr, 0, 0, dpr, 0, 0); if (tx) tx.setTransform(dpr, 0, 0, dpr, 0, 0); };
       medir(); addEventListener('resize', medir);
       const cerrar = () => { timers.forEach(clearTimeout); cancelAnimationFrame(raf); removeEventListener('resize', medir); };
       const pon = i => {   // muestra la escena i: cambia el fondo, mueve las formas y entra el texto
@@ -283,30 +285,43 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
         if (fase === 'logo-listo') { fase = 'saliendo'; toca.hidden = true; v.classList.add('logo-sale'); T(historia, 900); return; }
         if (fase === 'historia') sigue(ev.clientX < W * .3 ? -1 : 1); });
       v.addEventListener('keydown', ev => { if (fase === 'historia' && (ev.key === 'ArrowRight' || ev.key === ' ') && !ev.target.closest('button,a')) { ev.preventDefault(); sigue(1); } if (fase === 'historia' && ev.key === 'ArrowLeft') sigue(-1); });
-      $v('.salta').onclick = () => { cerrar(); if (cx) cx.clearRect(0, 0, W, H); sobre.remove(); v.classList.add('logo-sale'); fase = 'historia'; v.classList.add('hist'); pon(DEC); };
+      $v('.salta').onclick = () => { cerrar(); if (cx) cx.clearRect(0, 0, W, H); if (tx) tx.clearRect(0, 0, W, H); sobre.remove(); v.classList.add('logo-sale'); fase = 'historia'; v.classList.add('hist'); pon(DEC); };
       const ease = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
-      const arma = desde => {   // las piezas: cada punto del logo sale de la hoja (desde) y va a su lugar en el logo grande
-        const lw = Math.min(W * .62, 300), lh = lw * 673 / 706, bx = (W - lw) / 2, by = H * .38 - lh / 2, s = 2, oc = document.createElement('canvas'); oc.width = Math.round(lw / s); oc.height = Math.round(lh / s);
-        const o = oc.getContext('2d'); o.drawImage(img, 0, 0, oc.width, oc.height); let d = null; try { d = o.getImageData(0, 0, oc.width, oc.height).data; } catch (e) {}
-        const pts = []; if (d) for (let y = 0; y < oc.height; y++) for (let x = 0; x < oc.width; x++) { const k = (y * oc.width + x) * 4; if (d[k + 3] > 140 && (d[k] > 120 || d[k + 1] > 120)) pts.push([x / oc.width, y / oc.height, d[k] > 200 && d[k + 1] > 200 && d[k + 2] > 200 ? '#ffffff' : '#FFD302']); }
-        for (let i = pts.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [pts[i], pts[j]] = [pts[j], pts[i]]; }
-        P = pts.slice(0, Math.min(pts.length, (W < 600 ? 1300 : 2200) * (suave ? .5 : 1))).map(p => ({ x0: desde.x + p[0] * desde.w, y0: desde.y + p[1] * desde.h, x: bx + p[0] * lw, y: by + p[1] * lh, c: p[2],
-          dl: Math.random() * 600 + p[1] * 300, z: .7 + Math.random() * 1.3, a: Math.random() * 6.283, f: 8 + Math.random() * 26 }));
+      const muestra = (im, w, h, paso) => { const oc = document.createElement('canvas'); oc.width = Math.max(1, Math.round(w / paso)); oc.height = Math.max(1, Math.round(h / paso)); const o = oc.getContext('2d'); o.drawImage(im, 0, 0, oc.width, oc.height);
+        try { return { d: o.getImageData(0, 0, oc.width, oc.height).data, w: oc.width, h: oc.height }; } catch (e) { return null; } };
+      const tipo = (d, k) => d[k + 3] < 140 ? '' : d[k] > 200 && d[k + 1] > 200 && d[k + 2] > 200 ? 'b' : d[k] > 160 && d[k + 1] > 120 && d[k + 2] < 120 ? 'a' : d[k + 2] > 50 && d[k] < 90 ? 'n' : '';
+      const COL = { a: [255, 211, 2], n: [64, 48, 168], b: [255, 255, 255] };
+      const arma = (hoja, desde) => {   // la tinta amarilla y azul sale del logo de la hoja; el papel blanco se vuelve las letras y la sonrisa del logo grande
+        const lw = Math.min(W * .62, 300), lh = lw * 673 / 706, bx = (W - lw) / 2, by = H * .38 - lh / 2;
+        const neg = muestra(img, lw, lh, 2), col = muestra(carta.querySelector('img'), desde.w, desde.h, 3); if (!neg || !col) return false;
+        const destino = (u, v) => { const x = Math.min(neg.w - 1, Math.round(u * neg.w)), y = Math.min(neg.h - 1, Math.round(v * neg.h)); return tipo(neg.d, (y * neg.w + x) * 4); };
+        const blancos = []; for (let y = 0; y < neg.h; y += 2) for (let x = 0; x < neg.w; x += 2) if (tipo(neg.d, (y * neg.w + x) * 4) === 'b') blancos.push([bx + x / neg.w * lw, by + y / neg.h * lh]);
+        const tinta = []; for (let y = 0; y < col.h; y++) for (let x = 0; x < col.w; x++) { const c = tipo(col.d, (y * col.w + x) * 4); if (c === 'a' || c === 'n') { const u = x / col.w, v = y / col.h, fin = destino(u, v) || c;
+          tinta.push({ x0: desde.x + u * desde.w, y0: desde.y + v * desde.h, x: bx + u * lw, y: by + v * lh, c0: COL[c], c1: fin === 'n' ? [32, 20, 82] : COL[fin], r: 2 + Math.random() * 1.6, dl: v * 500 + Math.random() * 300, cae: 12 + Math.random() * 50, a: Math.random() * 6.283, f: 6 + Math.random() * 22 }); } }
+        for (let i = tinta.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [tinta[i], tinta[j]] = [tinta[j], tinta[i]]; }
+        const tope = Math.round((W < 600 ? 1100 : 1700) * (suave ? .6 : 1)); const T1 = tinta.slice(0, tope);
+        const g = Math.max(6, Math.sqrt(hoja.w * hoja.h / (W < 600 ? 520 : 760))), papel = [];
+        for (let y = hoja.y + g / 2; y < hoja.y + hoja.h; y += g) for (let x = hoja.x + g / 2; x < hoja.x + hoja.w; x += g) { const borde = Math.min(x - hoja.x, hoja.x + hoja.w - x, y - hoja.y, hoja.y + hoja.h - y) / (Math.min(hoja.w, hoja.h) / 2), t = blancos.length ? blancos[Math.random() * blancos.length | 0] : [W / 2, H * .38];
+          papel.push({ x0: x, y0: y, x: t[0], y: t[1], c0: COL.b, c1: COL.b, r: g * .72, r1: 2.4, dl: borde * 700 + Math.random() * 250, cae: 0, a: Math.random() * 6.283, f: 10 + Math.random() * 30 }); }
+        P = papel.concat(T1); return true;
       };
-      function cuadro(now) {   // 0–2.6 s: las piezas flotan desde la hoja y se acomodan en el logo grande; 2.6 s: el logo queda nítido y las piezas se desvanecen
-        const t = now - t0; cx.clearRect(0, 0, W, H); cx.globalCompositeOperation = 'lighter'; const fuera = Math.max(0, Math.min(1, (t - 2600) / 500));
-        for (const p of P) { const k = ease((t - p.dl) / 2000), fl = Math.sin(k * Math.PI) * p.f, x = p.x0 + (p.x - p.x0) * k + Math.cos(p.a + t * .002) * fl, y = p.y0 + (p.y - p.y0) * k + Math.sin(p.a + t * .002) * fl;
-          cx.globalAlpha = .9 * (1 - fuera); cx.fillStyle = p.c; const r = p.z * (1.2 + (1 - k) * .8); cx.fillRect(x - r / 2, y - r / 2, r, r); }
-        cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = 1;
-        if (t > 2500 && t < 3700) { const q = (t - 2500) / 1200; cx.strokeStyle = `rgba(255,211,2,${(1 - q) * .7})`; cx.lineWidth = 3 * (1 - q) + .5; cx.beginPath(); cx.arc(W / 2, H * .38, Math.min(W * .62, 300) * (.45 + q * 1.2), 0, 6.283); cx.stroke(); }
-        if (t < 3800) raf = requestAnimationFrame(cuadro); else cx.clearRect(0, 0, W, H);
+      function cuadro(now) {   // la tinta gotea, corre y se mezcla hasta formar el logo; el papel se va deshaciendo desde las orillas hacia las partes blancas
+        const t = now - t0; tx.clearRect(0, 0, W, H);
+        for (const p of P) { const q = Math.max(0, t - p.dl), k = ease(q / 1900), gota = Math.min(1, q / 700), cae = p.cae * gota * gota * (1 - k), fl = Math.sin(k * Math.PI) * p.f;
+          const x = p.x0 + (p.x - p.x0) * k + Math.cos(p.a + t * .0025) * fl, y = p.y0 + cae + (p.y - p.y0) * k + Math.sin(p.a + t * .0025) * fl;
+          const c = p.c0.map((v0, n) => Math.round(v0 + (p.c1[n] - v0) * k)), r = p.r1 ? p.r + (p.r1 - p.r) * ease(q / 1400) : p.r;
+          tx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`; tx.beginPath(); tx.arc(x, y, r, 0, 6.283); tx.fill(); }
+        cx.clearRect(0, 0, W, H);
+        if (t > 2650 && t < 3850) { const q = (t - 2650) / 1200; cx.strokeStyle = `rgba(255,211,2,${(1 - q) * .7})`; cx.lineWidth = 3 * (1 - q) + .5; cx.beginPath(); cx.arc(W / 2, H * .38, Math.min(W * .62, 300) * (.45 + q * 1.2), 0, 6.283); cx.stroke(); }
+        if (t < 4000) raf = requestAnimationFrame(cuadro); else { tx.clearRect(0, 0, W, H); cx.clearRect(0, 0, W, H); }
       }
       const abrir = () => { if (fase !== 'sobre') return; fase = 'abriendo'; sobre.classList.add('abre');   // la solapa se abre y queda atrás; la hoja sube
         T(() => sobre.classList.add('frente'), 1350);   // la hoja sale al frente y el sobre se va
-        T(() => { const r = carta.querySelector('img').getBoundingClientRect(), b = v.getBoundingClientRect(); fase = 'logo';
-          if (cx) { arma({ x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height }); t0 = performance.now(); raf = requestAnimationFrame(cuadro); }
-          carta.classList.add('ida'); T(() => sobre.classList.add('fuera'), 500); T(() => sobre.remove(), 1400); }, 2300);
-        T(() => v.classList.add('logo-ve'), 2300 + (cx ? 2500 : 300));
+        T(() => { const b = v.getBoundingClientRect(), rel = e => { const r = e.getBoundingClientRect(); return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height }; }; fase = 'logo';
+          const ok = cx && tx && arma(rel(carta), rel(carta.querySelector('img')));
+          if (ok) { t0 = performance.now(); raf = requestAnimationFrame(cuadro); carta.classList.add('tinta-sale'); } else carta.classList.add('ida');
+          T(() => sobre.classList.add('fuera'), 600); T(() => sobre.remove(), 1500);
+          T(() => { v.classList.add('logo-ve'); tc.classList.add('fuera'); }, ok ? 2650 : 300); }, 2300);
         T(() => { fase = 'logo-listo'; toca.hidden = false; }, 2300 + 3200); };
       sobre.onclick = abrir; sobre.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } }; sobre.focus();
     });
