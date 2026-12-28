@@ -14,7 +14,7 @@
     ['Antonio Madrid', 'Videógrafo', 'Videografía; estudia Ciencias de la Comunicación en Chiquimula.', '', 'Video'],
     ['Gandhari Pérez', 'Coordinadora de eventos', 'Usted le cuenta la idea; ella arma el equipo, le dice cuánto sale y se encarga de todo.', '', 'Eventos'],
     ['Licda. Delmi Mata', 'Comunicóloga', 'Licenciada en Ciencias de la Comunicación.', '', 'Comunicación'],
-    ['Emerson Leonel', 'Comunicador', 'Cierra la carrera de Ciencias de la Comunicación.', '', 'Comunicación']
+    ['Leonel Gómez', 'Conductor de eventos', 'Conduce y coordina eventos.', '', 'Conductores']
   ];
   const ini = n => n.replace(/^Licda\.\s*/, '').split(' ').slice(0, 2).map(w => w[0]).join('');
   const t = $('tal');
