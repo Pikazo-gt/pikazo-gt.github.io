@@ -142,7 +142,7 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
   const enlace = r => /^https:\/\/(www\.)?(facebook|instagram|tiktok|youtube|x|twitter)\.com\/\S+$/i.test(r) ? `<a href="${es(r)}" target="_blank" rel="noopener nofollow">${es(r.replace(/^https:\/\/(www\.)?/, ''))}</a>` : es(r);
 
   /* «Mi solicitud»: lo que el cliente va eligiendo, de uno o varios talentos (se guarda solo en su teléfono) */
-  const MIO = '50230967362', K = 'pkz_solicitud';
+  const MIO = '50230967362', K = 'pkz_solicitud', LEO = MIO;   // LEO: WhatsApp de quien da seguimiento a los talentos (falta su número; mientras tanto, el de PIKAZO)
   const carrito = () => { try { return JSON.parse(localStorage.getItem(K) || '[]'); } catch (e) { return []; } };
   const guardar = L => { try { localStorage.setItem(K, JSON.stringify(L)); } catch (e) { /* nada */ } };
   const enCarrito = (slug, srv) => carrito().some(x => x.slug === slug && x.s === srv);
@@ -242,15 +242,15 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
       const nom = pre.nombre ? es(pre.nombre.split(' ')[0]) : '', ins = insLista(pre.insignias).slice(0, 6), nI = ins.length;
       const w = (t, d0) => t.split(' ').map((p, k) => `<span class="w" style="animation-delay:${d0 + k * 90}ms">${p}</span>`).join(' ');
       const chips = d0 => nI ? `<div class="chips">${ins.map((x, i) => `<span style="animation-delay:${d0 + i * 140}ms">${ico(x)}${es(x)}</span>`).join('')}</div>` : '';
-      const wa = txt => `https://wa.me/${MIO}?text=${encodeURIComponent(txt)}`, quien = pre.nombre ? 'Soy ' + pre.nombre + '. ' : '';
+      const wa = txt => `https://wa.me/${LEO}?text=${encodeURIComponent(txt)}`, quien = pre.nombre ? 'Soy ' + pre.nombre + '. ' : '';
       const ESC = [   // [fondo, texto, formas 1, 2, 3, contenido]
         ['#201452', '#fff', '#2e2378', '#3a2b97', '#FFD302', () => `<p class="big">${w((nom ? nom + ',' : 'Hola,'), 100)}</p><p class="mid" style="margin-top:10px">${w('esta invitación es solo para usted.', 450)}</p>`],
         ['#FFD302', '#201452', '#ffe35c', '#f3c500', '#201452', () => `<p class="big">${w('Vimos su talento.', 100)}</p>` + (nI ? `<p class="sub" style="--s:.9s">Y los negocios buscan personas como usted:</p>${chips(1300)}` : `<p class="sub" style="--s:.9s">Y queremos conocerlo mejor.</p>`)],
         ['#6b4fe0', '#fff', '#7d63ef', '#5a3fd0', '#FFD302', () => `<p class="mid">${w('PIKAZO está formando un equipo de talentos', 100)}</p><p class="sub" style="--s:1.2s">para trabajar con negocios de Chiquimula.</p>`],
         ['#e6007e', '#fff', '#ff2b97', '#c4006b', '#201452', () => `<p class="big">${w('Queremos que', 100)} <span class="w mk" style="animation-delay:420ms">usted</span> ${w('sea parte de él.', 560)}</p>`],
-        ['#201452', '#fff', '#2e2378', '#3a2b97', '#e6007e', () => `<p class="mid">${w('¿Le interesa?', 100)}</p><p class="sub" style="--s:.7s">Sin compromiso. Primero le contamos todo en una charla.</p><div class="dec"><button class="btn" type="button" data-r="si">Sí, me interesa</button><button class="btn otro" type="button" data-r="no">No, gracias</button></div>`],
+        ['#201452', '#fff', '#2e2378', '#3a2b97', '#e6007e', () => `<p class="mid">${w('¿Le interesa?', 100)}</p><p class="sub" style="--s:.7s">Sin compromiso. Si acepta, arma su perfil y lo afinamos juntos en una charla.</p><div class="dec"><button class="btn" type="button" data-r="si">Sí, me interesa</button><button class="btn otro" type="button" data-r="no">No, gracias</button></div>`],
         ['#201452', '#fff', '#2e2378', '#3a2b97', '#FFD302', () => `<p class="k2" style="text-align:center">Así lo verían los clientes</p><div class="pf">${pre.foto ? `<div class="pff" style="background-image:url('${pre.foto}')"></div>` : ''}<div class="pfi"><h3>${es(pre.nombre || 'Su nombre')}</h3><em>${es(pre.dedica || '')}</em>${chips(900)}<span class="pfb">Solicitar a PIKAZO</span></div></div>
-          <div class="dec"><a class="btn" data-q="charla" target="_blank" rel="noopener" href="${wa(quien + 'Me interesa ser parte de PIKAZO Talentos. Quisiera agendar una charla informativa.')}">Agendar una charla informativa</a><a class="btn otro" data-q="info" target="_blank" rel="noopener" href="${wa(quien + 'Me interesa PIKAZO Talentos. Quisiera más información.')}">Quiero más información</a></div><p class="nota"></p>`]];
+          <div class="dec"><button class="btn" type="button" data-armar>Armar mi perfil</button><a class="btn otro" data-q="charla" target="_blank" rel="noopener" href="${wa(quien + 'Me interesa ser parte de PIKAZO Talentos. Quisiera agendar una charla informativa.')}">Agendar una charla informativa</a></div><p class="nota"></p>`]];
       const DEC = 4, PERFIL = 5;
       const v = document.createElement('div'); v.className = 'wr'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Invitación de PIKAZO');
       v.innerHTML = `<div class="bl b1"><i></i></div><div class="bl b2"><i></i></div><div class="bl b3"><i></i></div><canvas aria-hidden="true"></canvas>
@@ -271,10 +271,11 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
         barras.forEach((b, k) => { b.classList.toggle('ya', k < i); b.classList.toggle('ahora', k === i); });
         esc.classList.remove('sale'); esc.innerHTML = e[5](); toca.hidden = i >= DEC; v.classList.toggle('final', i >= DEC); listoTocar = performance.now() + 700;
         esc.querySelectorAll('[data-r]').forEach(b => b.onclick = () => responde(b.dataset.r === 'si'));
-        esc.querySelectorAll('[data-q]').forEach(a => a.onclick = () => { llamar('talento_interes', { token: tok, quiere: a.dataset.q }); esc.querySelector('.nota').textContent = 'Le abrimos WhatsApp con el mensaje listo. Solo tiene que enviarlo, y PIKAZO le responde para coordinar.'; }); };
+        esc.querySelectorAll('[data-q]').forEach(a => a.onclick = () => { llamar('talento_interes', { token: tok, quiere: a.dataset.q }); esc.querySelector('.nota').textContent = 'Le abrimos WhatsApp con el mensaje listo. Solo tiene que enviarlo, y le respondemos para coordinar.'; });
+        esc.querySelectorAll('[data-armar]').forEach(b => b.onclick = () => { cerrar(); v.remove(); listo('ficha'); }); };
       const ir = j => { esc.classList.add('sale'); listoTocar = performance.now() + 900; T(() => pon(j), 420); };
       const sigue = dir => { if (fase !== 'historia' || performance.now() < listoTocar) return; const j = idx + dir; if (j < 0 || j > DEC || (dir > 0 && idx >= DEC)) return; ir(j); };
-      const responde = async si => { if (si) { ir(PERFIL); return; }
+      const responde = async si => { if (si) { llamar('talento_interes', { token: tok, quiere: 'si' }); ir(PERFIL); return; }
         esc.querySelectorAll('[data-r]').forEach(b => b.disabled = true); const r = await llamar('talento_no', { token: tok });
         esc.classList.add('sale'); T(() => { esc.classList.remove('sale'); esc.innerHTML = `<p class="mid">${w('Gracias por responder.', 100)}</p><p class="sub" style="--s:.8s">${r && r.ok ? 'Si cambia de opinión, escríbanos cuando quiera.' : es((r && r.error) || 'No se pudo enviar su respuesta.')}</p>`; }, 420); };
       const historia = () => { fase = 'historia'; v.classList.add('hist'); pon(0); };
@@ -308,7 +309,6 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
         T(() => v.classList.add('logo-ve'), 2300 + (cx ? 2500 : 300));
         T(() => { fase = 'logo-listo'; toca.hidden = false; }, 2300 + 3200); };
       sobre.onclick = abrir; sobre.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } }; sobre.focus();
-      listo();
     });
   }
   function entra(card) {   // cada parte de la ficha entra suave cuando aparece en pantalla
@@ -320,7 +320,7 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
   async function ficha() {
     let pre = {};
     if (tok) { const r = await llamar('talento_ficha', { token: tok }); if (!r || r.error) { app.innerHTML = `<div class="card"><h1>Enlace no disponible</h1><p class="m">${es((r && r.error) || 'Intente de nuevo.')}</p></div>`; return; } pre = r; }
-    if (tok && !q.get('ficha')) { await invitacion(pre); return; }   // el enlace del talento abre la invitación; la ficha llega después de la charla, con ?ficha=1
+    if (tok && !q.get('ficha')) { if (await invitacion(pre) !== 'ficha') return; }   // el enlace abre la invitación; si acepta, sigue a su ficha (con ?ficha=1 se abre directo)
     const fotoProp = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(pre.foto || '') ? pre.foto : '';
     app.innerHTML = `<h1>${pre.nombre ? 'Hola, ' + es(pre.nombre.split(' ')[0]) : 'Su perfil de talento'}</h1>
       <p class="m">Llene esta ficha para aparecer en la sección Talentos de la página de PIKAZO. Antes de publicarla, PIKAZO la revisa y le avisa.</p>
