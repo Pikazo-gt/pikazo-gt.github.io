@@ -128,7 +128,7 @@ input[type=file]{padding:10px;border-style:dashed}.ck{display:flex;gap:10px;alig
   const enlace = r => /^https:\/\/(www\.)?(facebook|instagram|tiktok|youtube|x|twitter)\.com\/\S+$/i.test(r) ? `<a href="${es(r)}" target="_blank" rel="noopener nofollow">${es(r.replace(/^https:\/\/(www\.)?/, ''))}</a>` : es(r);
 
   /* «Mi solicitud»: lo que el cliente va eligiendo, de uno o varios talentos (se guarda solo en su teléfono) */
-  const MIO = '50230967362', K = 'pkz_solicitud', LEO = MIO;   // LEO: WhatsApp de quien da seguimiento a los talentos (falta su número; mientras tanto, el de PIKAZO)
+  const MIO = '50230967362', K = 'pkz_solicitud', LEO = '50237311056';   // LEO: WhatsApp de Leo, quien da seguimiento a los talentos (solo en los botones, no se muestra en la página)
   const carrito = () => { try { return JSON.parse(localStorage.getItem(K) || '[]'); } catch (e) { return []; } };
   const guardar = L => { try { localStorage.setItem(K, JSON.stringify(L)); } catch (e) { /* nada */ } };
   const enCarrito = (slug, srv) => carrito().some(x => x.slug === slug && x.s === srv);
