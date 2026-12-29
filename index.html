@@ -464,14 +464,15 @@ const pl=[
 $("pl").innerHTML=pl.map(x=>`<div class="plan${x.r?" r":""}">${x.r?'<span class="badge">Recomendado</span>':""}<h3>${x.n}</h3><div class="pr">${x.p}<small> al mes</small></div><p class="ds">${x.d}</p><ul>${x.i.map(t=>`<li>${t}</li>`).join("")}</ul><a class="btn" href="${link("Hola Pikazo, me interesa el plan "+x.n)}">Quiero el plan ${x.n}</a></div>`).join("");
 
 const list=[
- ["Arte para publicación","Diseño nuevo, con la marca del negocio","Q75"],
- ["Arte a partir de una idea","Con material o referencia del cliente","Q45"],
- ["Historia","Adaptación de un arte a formato vertical","Q25"],
+ ["Arte para publicación","Diseño nuevo con la marca del negocio, aunque nos mande fotos o una idea","Q75"],
+ ["Adaptar un arte a otra medida","La imagen que usted ya tiene, pasada a horizontal, a historia o a lona","Q45"],
+ ["Historia","De un arte que ya le hicimos","Q25"],
  ["Reel editado","Con material del cliente, hasta 30 segundos","Q150"],
  ["Reel animado","Sin grabar: animamos las fotos y la marca","Q250"],
- ["Pack de 4 reels","Editados con material del cliente","Q500"],
- ["Fotografía de producto","5 fotos del producto en escena profesional","Q300"],
- ["Kit de perfil","Foto de perfil, portada de Facebook, 5 portadas de destacados y plantilla de historia","Q350"],
+ ["Pack de 4 reels editados","Con material del cliente","Q500"],
+ ["Pack de 4 reels animados","Sin grabar","Q800"],
+ ["5 publicaciones con fotografía de producto","Usted nos entrega el producto; tomamos las fotos y las dejamos listas para publicar","Q300"],
+ ["Kit de perfil","Foto de perfil, portada de Facebook, 5 portadas de destacados y plantilla de historia con movimiento","Q350"],
  ["Logotipo básico","Para emprendimientos","Q450"],
  ["Logotipo estándar","Para negocios formales","Q650"],
  ["Logotipo avanzado","Para marcas sólidas","Q900"],
@@ -517,7 +518,7 @@ const fq=[
  ["¿Ustedes publican en mis redes?","En el plan Todo en redes dejamos las publicaciones programadas. En los otros planes todo se entrega listo para subir."],
  ["¿Trabajan con negocios fuera de Chiquimula?","Sí. Todo se trabaja por WhatsApp, así que atendemos negocios de cualquier parte de Guatemala."],
  ["¿Me dan los archivos editables?","Se entrega el arte final en alta calidad, listo para publicar. Los editables no se incluyen."],
- ["¿Cuántos cambios puedo pedir?","Cada diseño incluye 3 cambios. Los adicionales se cobran aparte."],
+ ["¿Cuántos cambios puedo pedir?","Cada diseño incluye 3 rondas de cambios. En cada una, usted nos manda todo lo que quiere cambiar en un solo mensaje. Después, cada cambio cuesta Q7."],
  ["¿Cómo se paga?","Los clientes nuevos dan un anticipo del 50% para empezar. Todos los precios ya incluyen IVA."]];
 $("faq").innerHTML=fq.map(x=>`<details><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join("");
 

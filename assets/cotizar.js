@@ -16,12 +16,12 @@
   ];
   // Si el servidor no responde, se usan estos precios; los de verdad los cambia PIKAZO en su panel (pestaña Página web)
   let WEB = { base: { nombre: 'Página sencilla', precio: 900, mes: 300 }, funciones: [
-    ['catalogo', 'Catálogo de productos (hasta 60)', 'catalogo', 600, 'Fotos, precio y descripción de cada producto.'], ['galeria', 'Galería de trabajos', 'galeria', 400, 'Para mostrar lo que hace, como un portafolio.'],
+    ['productos6', '6 productos más', 'catalogo', 120, 'Aparte de los 12 que ya incluye. Con la foto mejorada y 3 cambios por producto.'], ['catalogo', '12 productos más', 'catalogo', 210, 'Con la foto mejorada y 3 cambios por producto. Si necesita más, escríbalo en su pedido.'], ['galeria', 'Galería de trabajos', 'galeria', 400, 'Para mostrar lo que hace, como un portafolio.'],
     ['carrito', 'Carrito de pedidos por WhatsApp', 'carrito', 800, 'El cliente arma su pedido y le llega a su WhatsApp.'], ['tarjeta', 'Pago con tarjeta', 'tarjeta', 1500, 'El cliente paga en la página.'],
     ['panel', 'Panel para cambiar precios, existencias y promos', 'panel', 1200, 'Usted cambia su página sin depender de nadie.'], ['promos', 'Promos que se ocultan solas al vencer', 'promo', 300, ''],
     ['citas', 'Reserva de citas', 'citas', 900, 'Sus clientes eligen día y hora.'], ['form', 'Formulario de contacto o cotización', 'form', 300, ''],
     ['usuarios', 'Usuario y contraseña para sus clientes', 'usuario', 1500, ''], ['avisos', 'Aviso al celular de cada pedido', 'aviso', 500, ''],
-    ['codigos', 'Códigos de descuento o de embajador', 'codigo', 800, ''], ['ingles', 'Página también en inglés', 'idioma', 600, '']
+    ['codigos', 'Códigos de descuento o de embajador', 'codigo', 750, '']
   ].map(x => ({ id: x[0], nombre: x[1], icono: x[2], precio: x[3], detalle: x[4] })) };
   const ICO = {   // íconos de línea, 24 x 24
     catalogo: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
@@ -60,7 +60,7 @@
 .cz .fw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}@media(max-width:420px){.cz .fw{grid-template-columns:minmax(0,1fr)}}
 .cz .fn{position:relative;display:flex;flex-direction:column;gap:4px;border:1.5px solid #e2e0ea;border-radius:14px;padding:12px;cursor:pointer;font-size:14px}
 .cz .fn input{position:absolute;opacity:0;pointer-events:none}.cz .fn svg{color:#201452}.cz .fn b{font-size:14px;line-height:1.25}.cz .fn small{color:#5b5677;font-size:12px}
-.cz .fn .pr{color:#201452}.cz .fn:has(input:checked){border-color:#201452;background:#fff8cc}.cz .fn:has(input:checked)::after{content:'✓';position:absolute;top:8px;right:10px;font-weight:800}
+.cz .fn .pr{color:#201452;font:700 16px/1.3 Inter,system-ui,sans-serif}.cz .fn:has(input:checked){border-color:#201452;background:#fff8cc}.cz .fn:has(input:checked)::after{content:'✓';position:absolute;top:8px;right:10px;font-weight:800}
 .cz .fn:has(input:focus-visible){outline:3px solid #FFD302;outline-offset:2px}
 .cz .tot{position:sticky;bottom:-26px;background:#fff;border-top:1px solid #eeecf5;margin:14px -20px 0;padding:12px 20px 0}.cz .tot b{font:800 22px 'Bricolage Grotesque',Inter,sans-serif}
 .cz .num{font:800 28px 'Bricolage Grotesque',Inter,sans-serif;margin:8px 0;letter-spacing:.02em}.cz .wa2{background:#25D366;color:#fff}`;
@@ -80,14 +80,15 @@
   function web() {
     const b = WEB.base;
     pon(`<button class="atras" type="button" data-cz="inicio">← Otras opciones</button><h3>Su página web</h3>
-      <p>La base es una <b>${esc(b.nombre)}</b>: ${Q(b.precio)} y ${Q(b.mes)} al mes (una página, hasta 12 productos, botón de WhatsApp y dominio). Marque las funciones que desea agregarle; puede elegir varias.</p>
+      <p>La base es una <b>${esc(b.nombre)}</b>: ${Q(b.precio)}, sin cuota mensual (una página, hasta 12 productos, botón de WhatsApp y 3 cambios). Marque las funciones que desea agregarle; puede elegir varias.</p>
       <div class="fw">${WEB.funciones.map((f, i) => `<label class="fn"><input type="checkbox" name="cze" value="${i}" data-czc="1">${ico(f.icono)}<b>${esc(f.nombre)}</b>${f.detalle ? `<small>${esc(f.detalle)}</small>` : ''}<span class="pr">+ ${Q(f.precio)}</span></label>`).join('')}</div>
+      <label class="ck" for="cz-mes" style="margin-top:8px"><input type="checkbox" id="cz-mes" data-czc="1"><span><b>Dominio propio y 3 cambios al mes: ${Q(b.mes)} al mes</b><br><small>Su página con su nombre (sunegocio.com). Es opcional, menos cuando lleva pago con tarjeta.</small></span></label>
       <label class="lb" for="cz-nota">¿De qué es su negocio? (opcional)</label><input type="text" id="cz-nota" maxlength="200">
       ${contacto()}
-      <div class="tot"><p>Total aproximado</p><b id="cz-tot">${Q(b.precio)}</b> <span>y ${Q(b.mes)} al mes</span><p>Le confirmamos el precio final al revisar su pedido.</p>
+      <div class="tot"><p>Total aproximado</p><b id="cz-tot">${Q(b.precio)}</b> <span id="cz-tm">sin cuota mensual</span><p>Le confirmamos el precio final al revisar su pedido.</p>
       <button class="ok" type="button" data-cz="mandarweb">Enviar pedido</button></div>`);
   }
-  function totalWeb() { const ex = [...caja.querySelectorAll('input[name=cze]:checked')].map(i => WEB.funciones[+i.value]); return { ex: ex, tot: WEB.base.precio + ex.reduce((m, f) => m + Number(f.precio || 0), 0) }; }
+  function totalWeb() { const ex = [...caja.querySelectorAll('input[name=cze]:checked')].map(i => WEB.funciones[+i.value]); return { ex: ex, mes: ex.some(f => f.id === 'tarjeta') || !!(document.getElementById('cz-mes') || {}).checked, tot: WEB.base.precio + ex.reduce((m, f) => m + Number(f.precio || 0), 0) }; }
   function gf() {
     pon(`<button class="atras" type="button" data-cz="inicio">← Otras opciones</button><h3>Impresos y gran formato</h3><p>Con la medida y la cantidad le enviamos el precio.</p>
       <label class="lb" for="cz-que">Qué necesita</label><select id="cz-que">${GF.map(g => `<option>${esc(g)}</option>`).join('')}</select>
@@ -168,7 +169,7 @@
     },
     mandarweb() {
       const t = totalWeb(), b = WEB.base;
-      ir(`Hola PIKAZO,${quien()} quiero cotizar una página web.\nBase: ${b.nombre} (${Q(b.precio)} y ${Q(b.mes)} al mes).` + (t.ex.length ? `\nFunciones: ${t.ex.map(f => f.nombre + ' (' + Q(f.precio) + ')').join(', ')}.` : '') + `\nTotal aproximado: ${Q(t.tot)} y ${Q(b.mes)} al mes.` + (v('cz-nota').trim() ? `\nMi negocio: ${v('cz-nota').trim()}.` : ''), 'Página web');
+      ir(`Hola PIKAZO,${quien()} quiero cotizar una página web.\nBase: ${b.nombre} (${Q(b.precio)}).` + (t.ex.length ? `\nFunciones: ${t.ex.map(f => f.nombre + ' (' + Q(f.precio) + ')').join(', ')}.` : '') + `\nTotal aproximado: ${Q(t.tot)}${t.mes ? ` y ${Q(b.mes)} al mes (dominio propio y 3 cambios)` : ', sin cuota mensual'}.` + (v('cz-nota').trim() ? `\nMi negocio: ${v('cz-nota').trim()}.` : ''), 'Página web');
     },
     mandargf() {
       ir(`Hola PIKAZO,${quien()} quiero cotizar ${v('cz-que')}.\nMedida: ${v('cz-med').trim() || 'por definir'}. Cantidad: ${v('cz-can').trim() || '1'}.` + (document.getElementById('cz-ins').checked ? ' Con instalación.' : '') + (v('cz-det').trim() ? `\n${v('cz-det').trim()}` : ''), 'Gran formato: ' + v('cz-que'), arch());
@@ -180,7 +181,7 @@
       const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
       caja = document.createElement('div'); caja.className = 'cz'; caja.hidden = true; caja.setAttribute('role', 'dialog'); caja.setAttribute('aria-modal', 'true'); caja.innerHTML = '<div></div>';
       caja.addEventListener('click', e => { if (e.target === caja) return cerrar(); const b = e.target.closest('[data-cz]'); if (b) ACC[b.dataset.cz](b.dataset.v); });
-      caja.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.czc) { const o = document.getElementById('cz-tot'); if (o) o.textContent = Q(totalWeb().tot); } });
+      caja.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.czc) { const o = document.getElementById('cz-tot'); const t = totalWeb(), m = document.getElementById('cz-mes'), s = document.getElementById('cz-tm'), pide = t.ex.some(f => f.id === 'tarjeta'); if (o) o.textContent = Q(t.tot); if (m) { if (pide) m.checked = true; m.disabled = pide; } if (s) s.textContent = t.mes ? 'y ' + Q(WEB.base.mes) + ' al mes' : 'sin cuota mensual'; } });
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && !caja.hidden) cerrar(); });
       document.body.appendChild(caja);
     }
