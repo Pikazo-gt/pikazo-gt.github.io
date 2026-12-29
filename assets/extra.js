@@ -24,7 +24,9 @@
   const tarjetaSrv = x => `<article class="ta">${fotoOk(x.foto) ? `<div class="av" aria-hidden="true" style="background:#201452 url('${fotoOk(x.foto)}') 50% 10%/170% auto no-repeat"></div>` : `<div class="av" aria-hidden="true">${es(ini(x.nombre))}</div>`}<div><h3>${es(x.nombre)}</h3><em>${es(x.dedica)}</em>${String(x.insignias || '').split(',').map(y => y.trim()).filter(Boolean).slice(0, 4).map(y => `<span style="display:inline-block;background:#FFD302;color:#201452;font-weight:700;font-size:12px;padding:2px 10px;border-radius:999px;margin:4px 4px 0 0">${ico(y)}${es(y)}</span>`).join('')}<p>${es(String(x.servicios).slice(0, 140))}</p>
     <a href="talento.html?t=${encodeURIComponent(x.slug)}">Ver perfil y precios</a></div></article>`;
   /* secciones de Talentos: los aprobados en el panel van primero; los de la lista fija que no estén, después */
-  let TODOS = TAL.map(p => ({ cats: [p[4] || 'Otro'], html: tarjeta(p) })), filtro = 'Todos';
+  const orden = L => L.sort((a, b) => a.n.replace(/^Licda?\.\s*/, '').localeCompare(b.n.replace(/^Licda?\.\s*/, ''), 'es', { sensitivity: 'base' }));
+  /* en orden alfabético por nombre (pedido de Jefe, 29/12/2026) */
+  let TODOS = orden(TAL.map(p => ({ n: p[0], cats: [p[4] || 'Otro'], html: tarjeta(p) }))), filtro = 'Todos';
   const pintaTal = () => {
     const cats = ['Todos', 'Anfitriones'].concat([...new Set([].concat(...TODOS.map(x => x.cats)))].filter(c => c !== 'Anfitriones' && c !== 'Otro'));
     const L = TODOS.filter(x => filtro === 'Todos' || x.cats.indexOf(filtro) >= 0);
@@ -37,7 +39,7 @@
     .then(r => r.json()).then(r => { const L = (r && r.talentos) || []; if (!L.length) return;
       const key = n => String(n).replace(/^Licda?\.\s*/, '').toLowerCase().split(' ').slice(0, 2).join(' ');
       const ya = L.map(x => key(x.nombre));
-      TODOS = L.map(x => ({ cats: String(x.categoria || 'Otro').split(',').map(c => c.trim()).filter(Boolean), html: tarjetaSrv(x) })).concat(TAL.filter(p => ya.indexOf(key(p[0])) < 0).map(p => ({ cats: [p[4] || 'Otro'], html: tarjeta(p) }))); pintaTal(); }).catch(() => {});
+      TODOS = orden(L.map(x => ({ n: String(x.nombre), cats: String(x.categoria || 'Otro').split(',').map(c => c.trim()).filter(Boolean), html: tarjetaSrv(x) })).concat(TAL.filter(p => ya.indexOf(key(p[0])) < 0).map(p => ({ n: p[0], cats: [p[4] || 'Otro'], html: tarjeta(p) })))); pintaTal(); }).catch(() => {});
 
   /* ---- Lo más nuevo: el bloque del inicio que va rotando solo (promos, tips, talentos y trabajos) ---- */
   let TIPS = [], pos = 0, reloj = null, quieto = false;
