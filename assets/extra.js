@@ -22,7 +22,7 @@
     <a href="${WA}${MIO}?text=${encodeURIComponent('Hola PIKAZO, me interesa contratar a ' + p[0] + '.')}" target="_blank" rel="noopener">Consultar con PIKAZO</a></div></article>`;
   const fotoOk = u => /^https:\/\/lh3\.googleusercontent\.com\/d\/[-\w]+=s\d+$/.test(u || '') ? u : '';
   const tarjetaSrv = x => `<article class="ta">${fotoOk(x.foto) ? `<div class="av" aria-hidden="true" style="background:#201452 url('${fotoOk(x.foto)}') 50% 10%/170% auto no-repeat"></div>` : `<div class="av" aria-hidden="true">${es(ini(x.nombre))}</div>`}<div><h3>${es(x.nombre)}</h3><em>${es(x.dedica)}</em>${String(x.insignias || '').split(',').map(y => y.trim()).filter(Boolean).slice(0, 4).map(y => `<span style="display:inline-block;background:#FFD302;color:#201452;font-weight:700;font-size:12px;padding:2px 10px;border-radius:999px;margin:4px 4px 0 0">${ico(y)}${es(y)}</span>`).join('')}<p>${es(String(x.servicios).slice(0, 140))}</p>
-    <a href="talento.html?t=${encodeURIComponent(x.slug)}">Ver perfil y precios</a></div></article>`;
+    <a href="talento.html?t=${encodeURIComponent(x.slug)}">Ver perfil</a></div></article>`;
   /* secciones de Talentos: los aprobados en el panel van primero; los de la lista fija que no estén, después */
   const orden = L => L.sort((a, b) => a.n.replace(/^Licda?\.\s*/, '').localeCompare(b.n.replace(/^Licda?\.\s*/, ''), 'es', { sensitivity: 'base' }));
   /* en orden alfabético por nombre (pedido de Jefe, 29/12/2026) */
